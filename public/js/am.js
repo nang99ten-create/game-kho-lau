@@ -14,7 +14,7 @@ let lan = 0;
 export async function nhac(ds) {
   if (!C) return; const l = ++lan; await sanSang; const ten = Object.keys(ds), bs = await Promise.all(ten.map(lay)); if (l !== lan) return; const t = C.currentTime;
   for (const k in dangChay) if (!(k in ds)) { const { n, g } = dangChay[k]; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .18); n.stop(t + 1.2); delete dangChay[k]; }
-  ten.forEach((k, i) => { if (dangChay[k] || !bs[i]) return; const n = C.createBufferSource(), g = C.createGain(); n.buffer = bs[i]; const L = tin[k]?.lap; if (L) { n.loop = true; n.loopStart = .15; n.loopEnd = .15 + L; } g.gain.value = 0; g.gain.setTargetAtTime(ds[k], t, .12); n.connect(g).connect(gN); n.start(t + .05, L ? .25 : 0); dangChay[k] = { n, g }; });
+  ten.forEach((k, i) => { if (dangChay[k] || !bs[i]) return; const n = C.createBufferSource(), g = C.createGain(); n.buffer = bs[i]; const L = tin[k]?.lap; if (L) { n.loop = true; n.loopStart = .15; n.loopEnd = .15 + L; } g.gain.value = 0; g.gain.setTargetAtTime(ds[k], t, .12); n.connect(g).connect(k.startsWith('s_') ? gT : gN); n.start(t + .05, L ? .25 : 0); dangChay[k] = { n, g }; });
 }
 export function to(k, v) { const d = dangChay[k]; if (d) d.g.gain.setTargetAtTime(v, C.currentTime, .35); }
 // Khô Lâu lách cách cao và nhanh, bác Ba Tô ồm ồm chậm

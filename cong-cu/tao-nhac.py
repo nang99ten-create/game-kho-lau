@@ -33,8 +33,10 @@ kick = lambda: (lambda t: quet(48 + 90 * np.exp(-t * 40)) * np.exp(-t * 11))(T(.
 lac = lambda: loc(on(.06), 5000, 14000) * np.exp(-T(.06) * 60)
 vo = lambda: loc(on(.16), 900, 7000) * np.exp(-T(.16) * 26)
 # ---- ghi file
-D = {}
+CHI = set(filter(None, os.environ.get('CHI', '').split(',')))  # CHI=s_soi,... để chỉ làm lại vài tiếng
+D = json.load(open(f'{O}/am.json')) if CHI else {}
 def ghi(ten, x, dinh=.8, kbps=80, lap=0):
+    if CHI and ten not in CHI: return
     x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * dinh
     if lap:  # chép thêm đầu vào cuối để vòng lặp không bị khựng
         k = int(.25 * SR); x = np.r_[x[-k:], x, x[:k]]
@@ -113,9 +115,9 @@ ghi('s_xuong', x, .6)
 t = T(.62); f = 520 + 330 * np.sin(np.pi * np.minimum(1, t / .5)) - 120 * t; y = sum(np.sin(2 * np.pi * k * np.cumsum(f) / SR) * g for k, g in ((1, .7), (2, 1), (3, .8), (4, .4), (5, .25))); ghi('s_meo', y * np.sin(np.pi * t / .62) ** .6, .55)
 t = T(2.6); r = loc(on(2.6), 90, 900); e = np.where(t < 1.3, np.sin(np.pi * t / 1.3) ** 2, 0); y = r * e * (.45 + .55 * np.sign(np.sin(2 * np.pi * 31 * t))); d1 = T(1); dat(y, 1.45, quet(900 + 260 * d1) * np.sin(np.pi * d1) ** 2, .05); ghi('s_ngay', y, .5)
 def soi(x):
-    for _ in range(230):
-        d = rng.uniform(.03, .1); u = T(d); f = rng.uniform(180, 620); dat(x, rng.uniform(0, 4), quet(f * (1 + u / d * .9)) * np.sin(np.pi * u / d) ** 2, rng.uniform(.15, .8))
-ghi('s_soi', vong(4, soi, .05), .5, 64, 4)
+    for _ in range(80):  # lục bục trầm và thưa, để làm nền chứ không lấn nhạc
+        d = rng.uniform(.06, .15); u = T(d); f = rng.uniform(110, 290); dat(x, rng.uniform(0, 8), quet(f * (1 + u / d * .5)) * np.sin(np.pi * u / d) ** 2, rng.uniform(.2, .7))
+ghi('s_soi', loc(vong(8, soi, .05), 80, 700), .4, 64, 8)
 x = np.zeros(int(1.15 * SR)); u = T(.5); dat(x, 0, loc(on(.5), 500, 3000) * (u / .5) ** 2, .5); u = T(.5); dat(x, .55, loc(on(.5), 700, 8000) * np.exp(-u * 9), 1.6); dat(x, .55, quet(620 - 500 * u) * np.exp(-u * 9), .5); ghi('s_hat_xi', x, .8)
 x = np.zeros(int(.5 * SR)); dat(x, 0, mo(300), 1); dat(x, 0, loc(on(.09), 800, 6000) * np.exp(-T(.09) * 50), 1.6); dat(x, .02, xuong(91, .4), .8); ghi('s_cop', x, .85)
 for ten, ds in (('s_dung', (81, 85, 88)), ('s_sao', (88, 93))):

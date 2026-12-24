@@ -17,7 +17,7 @@ function veChon() {
 const nen = M.moi(); nen.nong = nen.nongVe = 45;
 function di(t) {
   A.tieng('s_nut'); if (t === 'choi') s = M.moi(), M.batDau(s, 'mo'), giu = chon = null, daXem = false; if (t === 'chon') veChon(); trang = t; dung = false;
-  for (const k of ['chu', 'chon', 'choi', 'ket', 'nghi']) $(k).hidden = k !== t; $('loa').hidden = t !== 'chu'; A.nhac(t === 'choi' ? { nhac_man: .9, nhac_nong: 0, s_soi: .3 } : { nhac_chu: .8 });
+  for (const k of ['chu', 'chon', 'choi', 'ket', 'nghi']) $(k).hidden = k !== t; $('loa').hidden = t !== 'chu'; A.nhac(t === 'choi' ? { nhac_man: .9, nhac_nong: 0, s_soi: .06 } : { nhac_chu: .8 });
 }
 function ket() {
   const w = s.ket === 'thang', moi = !luu.ket[s.ket]; luu.ket[s.ket] = 1; const n = w ? Math.max(1, s.tim) : 0; luu.sao = Math.max(luu.sao, n); cat(); trang = 'ket'; $('ket').hidden = false; $('choi').hidden = true;
@@ -47,9 +47,9 @@ $('vn').oninput = (e) => A.dat('nhac', +e.target.value); $('vt').oninput = (e) =
 addEventListener('visibilitychange', () => { if (document.hidden && trang === 'choi' && !dung) tam(1); });
 // ---- vòng lặp
 function nghe() {
-  for (const e of s.ra.splice(0)) { if (e.sfx) A.tieng(e.sfx, e.sfx === 's_sai' || e.sfx === 's_dung' ? .7 : 1); if (e.noi) A.lap(...e.noi); if ('am' in e) { if (e.am === 'radio_ru') A.nhac({ radio_ru: 1, s_soi: .15 }); else if (e.am === 'radio_karaoke') { A.to('nhac_man', .05); A.to('nhac_nong', 0); A.tieng(e.am, .9); } else A.nhac({}); } }
+  for (const e of s.ra.splice(0)) { if (e.sfx) A.tieng(e.sfx, e.sfx === 's_sai' || e.sfx === 's_dung' ? .7 : 1); if (e.noi) A.lap(...e.noi); if ('am' in e) { if (e.am === 'radio_ru') A.nhac({ radio_ru: 1, s_soi: .04 }); else if (e.am === 'radio_karaoke') { A.to('nhac_man', .05); A.to('nhac_nong', 0); A.tieng(e.am, .9); } else A.nhac({}); } }
   if (s.ket === 'thua' && !s.amKet) { s.amKet = 1; A.nhac({ nhac_nong: .5 }); } if (s.canh === 'quan' && !s.quanAm) s.quanAm = 1;
-  if (!s.ket && s.viec?.k !== 'hat') { A.to('nhac_man', .9); A.to('nhac_nong', Math.max(0, (s.nong - 45) / 55) * .8 + (s.viec?.k.startsWith('soi') ? .4 : 0)); }
+  if (!s.ket && s.viec?.k !== 'hat') { A.to('nhac_man', .9); A.to('s_soi', .05 + s.nong / 100 * .13); A.to('nhac_nong', Math.max(0, (s.nong - 45) / 55) * .8 + (s.viec?.k.startsWith('soi') ? .4 : 0)); }
 }
 let truoc = 0;
 function khung(t) {
