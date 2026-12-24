@@ -126,9 +126,45 @@ for ten, ds in (('s_dung', (81, 85, 88)), ('s_sao', (88, 93))):
     ghi(ten, x, .6)
 x = np.zeros(int(.8 * SR)); dat(x, 0, ken(55, .22), .7); dat(x, .25, ken(51, .42, 49), .8); ghi('s_sai', x, .65)
 x = np.zeros(int(.12 * SR)); dat(x, 0, xuong(84, .12), 1); ghi('s_nut', x, .5)
+# 5b. Nhạc nền cho các màn rợn: cùng nhịp 92, cùng giọng La thứ, cùng độ dài với nhac_nong nên chồng lên được
+b = 60 / 92
+def nen_tram(x, ds, g=.5):
+    for i, m in enumerate(ds):
+        d = 8 * b; t = T(d); y = sum(np.sin(2 * np.pi * hz(m) * q * t + 2 * np.sin(2 * np.pi * .23 * q * t)) / (j + 1) for j, q in enumerate((1, 1.003, 1.5, 2.002))); dat(x, i * d, loc(y, 40, 900) * np.sin(np.pi * t / d) ** .6, g)
+def dem(x):  # hộp nhạc lạc giọng: nghĩa địa, nhà cũ, búp bê
+    nen_tram(x, (45, 41, 38, 40), .45)
+    for i, l in enumerate(('E5 . A5 . C6 . B5 .', 'A5 . . . E5 . . .', 'F5 . A5 . D6 . C6 .', 'B5 . . . G#5 . . .', 'E5 . A5 . C6 . B5 .', 'A5 . . . D#5 . . .', 'F5 . E5 . D5 . C5 .', 'B4 . . . . . E5 .')): hat(x, b, lambda m: hop(m, 1.6) * (1 + .15 * np.sin(2 * np.pi * 4.3 * T(1.6))), l, i * 4 * b, .3)
+    for i in range(8): dat(x, i * 4 * b + 2 * b, mo(420), .18)
+def khuya(x):  # nhỏ giọt, tích tắc: phòng trọ, thang máy, xe buýt
+    nen_tram(x, (33, 33, 38, 40), .7)
+    for i in range(32): dat(x, i * b, mo(1500 if i % 2 else 1150), .12)
+    for i, l in enumerate(('A4 . . . . . . .', '. . . . G#4 . . .', 'C5 . . . . . . .', '. . B4 . . . . .', 'A4 . . . . . D#5 .', '. . . . E5 . . .', 'F4 . . . . . . .', '. . G#4 . . . B4 .')): hat(x, b, lambda m: tranh(m, 1.6, .2), l, i * 4 * b, .42)
+    for i in (1, 3, 5, 7): dat(x, i * 4 * b, tram(45, .5), .5)
+def lanh(x):  # trống không và lạnh: ma-nơ-canh, gương, nhà xác
+    nen_tram(x, (33, 34, 33, 32), .75)
+    for i, (m, q) in enumerate(((69, 70), (68, 72), (69, 75), (64, 65), (69, 70), (76, 75), (72, 71), (68, 64))): dat(x, i * 4 * b + b, hop(m, 2.4), .34); dat(x, i * 4 * b + 2.5 * b, hop(q, 2.4), .26); dat(x, (i * 4 + 3.5) * b, xuong(m + 12, .4), .1)
+    for i in range(8): dat(x, i * 4 * b, kick(), .55); dat(x, (i * 4 + .4) * b, kick(), .35)
+ghi('nhac_dem', vong(32 * b, dem, .3), .75, 80, 32 * b); ghi('nhac_khuya', vong(32 * b, khuya, .3), .7, 80, 32 * b); ghi('nhac_lanh', vong(32 * b, lanh, .35), .75, 80, 32 * b)
+# 5c. Tiếng động cho màn 2 tới 10
+def go(f, n=3, cach=.24):
+    x = np.zeros(int((n * cach + .5) * SR))
+    for i in range(n): dat(x, i * cach, quet(f * (1 + .5 * np.exp(-T(.2) * 60))) * np.exp(-T(.2) * 30), 1); dat(x, i * cach, loc(on(.05), 600, 4000) * np.exp(-T(.05) * 90), 1.2)
+    return x
+ghi('s_go_cua', vang(go(150), .4, .15), .7); x = go(210, 3, .2)
+for i in range(3): dat(x, i * .2, np.sin(2 * np.pi * 640 * T(.3)) * np.exp(-T(.3) * 16) + .5 * np.sin(2 * np.pi * 1013 * T(.3)) * np.exp(-T(.3) * 20), .3)
+ghi('s_go_tu', vang(x, .8, .3), .7)
+t = T(1.3); y = np.sign(np.sin(2 * np.pi * np.cumsum(62 + 14 * np.sin(2 * np.pi * 1.1 * t)) / SR)) * (.6 + .4 * np.sin(2 * np.pi * 23 * t)); ghi('s_gam', loc(y + on(1.3) * .5, 90, 900) * np.sin(np.pi * t / 1.3) ** .5, .7)
+x = np.zeros(int(1.3 * SR))
+for i in (0, .62): u = T(.5); dat(x, i, quet(880 + 260 * np.sin(np.pi * u / .5) - 200 * u) * np.sin(np.pi * u / .5), .8)
+ghi('s_ren', x, .35)
+t = T(1.8); ghi('s_may_say', (loc(on(1.8), 500, 5000) + .5 * loc(np.sign(np.sin(2 * np.pi * 190 * t)), 200, 2500)) * np.minimum(1, t * 5) * np.minimum(1, (1.8 - t) * 5), .35)
+t = T(1.6); f = 1900 - 700 * t; ghi('s_phanh', loc(quet(f) * .7 + quet(f * 1.51) * .5 + on(1.6) * .25, 500, 7000) * np.minimum(1, t * 20) * np.exp(-t * 1.6), .55)
+x = np.zeros(int(.9 * SR)); u = T(.75); dat(x, 0, loc(on(.75), 300, 2600) * (.5 + .5 * np.sign(np.sin(2 * np.pi * (18 + 10 * u) * u))) * np.minimum(1, u * 9), 1); ghi('s_hut', x, .5)
+t = T(.22); ghi('s_bip', np.sin(2 * np.pi * 1320 * t) * np.minimum(1, (.22 - t) * 30), .4)
+t = T(2.2); ghi('s_ron_ren', vang(loc(sum(np.sin(2 * np.pi * f * (1 + .01 * np.sin(2 * np.pi * 5 * t)) * t) for f in (311, 330, 349, 466, 494)) * np.sin(np.pi * t / 2.2) ** 2, 200, 3000), 1, .4), .5)
 # 6. Tiếng thu sẵn lấy từ kho âm của Xưởng Short (SFX Kit by Wyzowl, CC0) và vài tiếng tự tạo ở đó
 K = sys.argv[1] if len(sys.argv) > 1 else ''
 if K:
-    for ten, f, v in (('s_cam', 'w_pop_medium_bubble', .5), ('s_tha', 'w_swish_hard', .5), ('s_da', 'w_foley_glass_touch', .8), ('s_bang', 's_dong_bang', .5), ('s_rau', 'w_foley_fabric_slide', .7), ('s_got', 'w_props_scissors', .7), ('s_lua', 's_lua_chay', .7), ('s_nuoc', 'w_props_splash', .7), ('s_muoi', 's_kim_loai', .6), ('s_nap', 'w_move_spring', .7), ('s_xoay', 'w_move_spin', .6), ('s_bat_ngo', 'w_sting_bold_short', .75), ('s_tim', 's_tim_dap', .7), ('s_cong_tac', 'w_mechanical_switch_heavy', .7), ('s_vo_tay', 'w_celebration_applause_small', .5), ('s_ron', 's_buoc_chan', .35), ('s_nuot', 's_nuot', .6), ('s_khoa', 'w_mechanical_lock_light', .6)):
+    for ten, f, v in (('s_cam', 'w_pop_medium_bubble', .5), ('s_tha', 'w_swish_hard', .5), ('s_da', 'w_foley_glass_touch', .8), ('s_bang', 's_dong_bang', .5), ('s_rau', 'w_foley_fabric_slide', .7), ('s_got', 'w_props_scissors', .7), ('s_lua', 's_lua_chay', .7), ('s_nuoc', 'w_props_splash', .7), ('s_muoi', 's_kim_loai', .6), ('s_nap', 'w_move_spring', .7), ('s_xoay', 'w_move_spin', .6), ('s_bat_ngo', 'w_sting_bold_short', .75), ('s_tim', 's_tim_dap', .7), ('s_cong_tac', 'w_mechanical_switch_heavy', .7), ('s_vo_tay', 'w_celebration_applause_small', .5), ('s_ron', 's_buoc_chan', .35), ('s_nuot', 's_nuot', .6), ('s_khoa', 'w_mechanical_lock_light', .6), ('s_giat_minh', 's_giat_minh', .75), ('s_cuoi_ma', 's_cuoi_ma', .55), ('s_ken_tram', 's_ken_tram', .7), ('s_chop', 's_dien_giat', .5), ('s_boom', 'w_boom_hit_strong', .7), ('s_keng', 'w_cinematic_metal_big', .55), ('s_giay', 'w_foley_paper_touch', .6), ('s_ting', 'w_tone_ding_mid', .55), ('s_dien_thoai', 'w_phone_ring_modern', .45), ('s_chup', 'w_mechanical_shutter_heavy', .6), ('s_viet', 'w_writing_pencil_draw', .6), ('s_bang_keo', 'w_props_tape', .6), ('s_nut_kinh', 's_kinh_vo', .5), ('s_cua', 's_cua_ket', .5), ('s_bien_mat', 'w_appear_poof', .5), ('s_gio', 's_gio_rit', .5), ('s_chuong', 'w_props_doorbell', .5), ('s_tut', 'w_digital_power_down', .5), ('s_vali', 'w_props_zip', .6), ('s_gam_nhe', 'w_bass_rumble_short', .6)):
         r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{K}/{f}.ogg', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; ghi(ten, np.frombuffer(r, '<f4'), v)
 json.dump(D, open(f'{O}/am.json', 'w'), indent=0)

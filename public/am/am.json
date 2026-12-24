@@ -41,5 +41,43 @@
 "s_vo_tay": {},
 "s_ron": {},
 "s_nuot": {},
-"s_khoa": {}
+"s_khoa": {},
+"nhac_dem": {
+"lap": 20.86957
+},
+"nhac_khuya": {
+"lap": 20.86957
+},
+"nhac_lanh": {
+"lap": 20.86957
+},
+"s_go_cua": {},
+"s_go_tu": {},
+"s_gam": {},
+"s_ren": {},
+"s_may_say": {},
+"s_phanh": {},
+"s_hut": {},
+"s_bip": {},
+"s_ron_ren": {},
+"s_giat_minh": {},
+"s_cuoi_ma": {},
+"s_ken_tram": {},
+"s_chop": {},
+"s_boom": {},
+"s_keng": {},
+"s_giay": {},
+"s_ting": {},
+"s_dien_thoai": {},
+"s_chup": {},
+"s_viet": {},
+"s_bang_keo": {},
+"s_nut_kinh": {},
+"s_cua": {},
+"s_bien_mat": {},
+"s_gio": {},
+"s_chuong": {},
+"s_tut": {},
+"s_vali": {},
+"s_gam_nhe": {}
 }
