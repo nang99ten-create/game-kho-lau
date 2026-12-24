@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Trốn đi Khô Lâu</title>
+<meta name="claude:search" content="Game giải đố kéo thả dọc 9:16 bằng tiếng Việt. Người chơi kéo đồ vật trong bếp để giúp một bé xương trốn ông đầu bếp, có nhạc, hai cái kết, trang chủ và trang chọn màn. Kiểu hoạt hình truyện tranh ban đêm.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182631">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='12' fill='%23f3ead3'/%3E%3Ccircle cx='11' cy='15' r='4' fill='%23182631'/%3E%3Ccircle cx='21' cy='15' r='4' fill='%23182631'/%3E%3Cpath d='M4 25h24v5H4z' fill='%23d9372c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="giao-dien.css"></head><body>
+<main id="khung">
+<canvas id="c" width="1080" height="1920" aria-label="Màn chơi"></canvas>
+
+<section id="chu" class="trang">
+<h1><span>Trốn đi</span> Khô Lâu</h1>
+<nav><button class="to" data-di="choi">Chơi</button><button data-di="chon">Chọn màn</button></nav>
+</section>
+
+<section id="chon" class="trang toi" hidden>
+<header><button class="tron" data-di="chu" aria-label="Về trang chủ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Chọn màn</h2></header>
+<div id="man"></div>
+<p id="tongket"></p>
+</section>
+
+<section id="choi" class="trang rong" hidden>
+<button class="tron" id="goi" aria-label="Gợi ý"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/></svg></button>
+<button class="tron" id="dung" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+<button id="qua" hidden>Bỏ qua</button>
+</section>
+
+<section id="ket" class="trang" hidden><div class="giay">
+<div id="sao" aria-hidden="true"></div><h2 id="kt"></h2><p id="kl"></p>
+<div id="bo"></div>
+<button class="to" id="k1"></button><div class="hai"><button data-di="chon">Chọn màn</button><button data-di="chu">Trang chủ</button></div>
+</div></section>
+
+<section id="nghi" class="trang mo" hidden><div class="giay">
+<h2 id="nt">Tạm dừng</h2>
+<label for="vn">Nhạc</label><input id="vn" type="range" min="0" max="1" step=".05"><label for="vt">Tiếng động</label><input id="vt" type="range" min="0" max="1" step=".05">
+<button class="to" id="tiep">Chơi tiếp</button><div class="hai" id="nh"><button id="lai">Chơi lại</button><button data-di="chu">Trang chủ</button></div>
+</div></section>
+<button class="tron" id="loa" aria-label="Chỉnh âm thanh"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg></button>
+</main>
+<script type="module" src="js/app.js"></script></body></html>
