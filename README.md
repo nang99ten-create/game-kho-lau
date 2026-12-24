@@ -6,7 +6,8 @@ Game giải đố kéo thả dọc 9:16. Trang tĩnh trong `public/`, không c�
 |---|---|
 | `public/js/man1.js` | Luật, lời thoại, mốc thời gian màn 1 (không vẽ gì) |
 | `public/js/ve.js` | Đặt hình và hiệu ứng lên canvas |
-| `public/js/hinh-tam.js` | Hình tạm vẽ bằng code. Có ảnh thật thì thay `taoHinh()`, giữ thứ tự dáng: Khô Lâu 12, bác Ba Tô 12, mèo 6 |
+| `public/js/hinh.js`, `public/hinh/` | Nạp hình đã cắt: Khô Lâu 12 dáng, bác Ba Tô 12, mèo 6, đồ vật 9, đồ phụ 4, nền 2 |
+| `cong-cu/cat-anh.py` | Tách nền hồng và cắt dáng từ ảnh gốc |
 | `public/js/am.js` | Nhạc, tiếng động, giọng lắp bắp của nhân vật |
 | `public/js/app.js` | Trang chủ, chọn màn, kéo thả, màn hình kết |
 | `cong-cu/tao-nhac.py` | Soạn lại toàn bộ nhạc và tiếng động |

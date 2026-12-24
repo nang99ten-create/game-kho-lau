@@ -1,13 +1,13 @@
 // Màn 1: Nồi phở thiếu xương. Chỉ có luật, lời thoại và mốc thời gian, không vẽ gì ở đây.
 export const TEN = 'Nồi phở thiếu xương';
 // chỗ để từng món và nơi thả được
-export const MON = {
-  radio: { ten: 'Radio', x: 140, y: 425, k: .8 }, ot: { ten: 'Ớt bột', x: 300, y: 412, k: .75 }, rau: { ten: 'Rổ rau', x: 500, y: 425, k: .72 },
-  quat: { ten: 'Quạt nan', x: 935, y: 735, k: .85 }, nap: { ten: 'Nắp nồi', x: 935, y: 950, k: .85 },
-  cai: { ten: 'Củ cải', x: 120, y: 1080, k: .72 }, dao: { ten: 'Dao', x: 300, y: 1085, k: .68 }, ca: { ten: 'Cá khô', x: 950, y: 1085, k: .68 },
-  da: { ten: 'Xô đá', x: 165, y: 1800, k: .85 },
+export const MON = { // x, y là tâm; k là cỡ
+  radio: { ten: 'Radio', x: 155, y: 373, k: .68 }, ot: { ten: 'Ớt bột', x: 300, y: 398, k: .5 }, rau: { ten: 'Rổ rau', x: 490, y: 372, k: .74 },
+  quat: { ten: 'Quạt nan', x: 938, y: 660, k: .82 }, nap: { ten: 'Nắp nồi', x: 940, y: 915, k: .76 },
+  cai: { ten: 'Củ cải', x: 150, y: 1040, k: .8 }, dao: { ten: 'Dao', x: 330, y: 1092, k: .56 }, ca: { ten: 'Cá khô', x: 934, y: 1095, k: .76 },
+  da: { ten: 'Xô đá', x: 151, y: 1798, k: .82 },
 };
-export const VUNG = { noi: [320, 1190, 700, 490], bep: [300, 1680, 740, 180], bac: [390, 540, 400, 580], meo: [40, 1290, 280, 310] };
+export const VUNG = { noi: [310, 1165, 706, 538], bep: [300, 1704, 724, 150], bac: [330, 500, 510, 600], meo: [30, 1300, 270, 300] };
 const KHO = 'kho', BAC = 'bac';
 // b, k, m: dáng của bác, Khô Lâu, mèo. noi: lời thoại. nong, tim: cộng trừ. fx: hiệu ứng. am: nhạc trong cảnh
 export const VIEC = {

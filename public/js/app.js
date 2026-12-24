@@ -1,14 +1,14 @@
 // Trang chủ, chọn màn, điều khiển màn chơi, màn hình kết
-import * as M from './man1.js'; import { taoHinh } from './hinh-tam.js'; import * as V from './ve.js'; import * as A from './am.js';
-const $ = (i) => document.getElementById(i), c = $('c'), g = c.getContext('2d'), H = taoHinh(); V.dungHinh(H);
+import * as M from './man1.js'; import { napHinh } from './hinh.js'; import * as V from './ve.js'; import * as A from './am.js';
+const $ = (i) => document.getElementById(i), c = $('c'), g = c.getContext('2d'), H = await napHinh((p) => { $('nap').firstElementChild.style.width = p * 100 + '%'; }); V.dungHinh(H);
 const it = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let trang = 'chu', s = null, giu = null, chon = null, dung = false, luu = { sao: 0, ket: {} }, daXem = false, nut = 0;
 try { luu = Object.assign(luu, JSON.parse(localStorage.getItem('luu_1') || '{}')); } catch { } const cat = () => { try { localStorage.setItem('luu_1', JSON.stringify(luu)); } catch { } };
 const KET = [['thang', 'Thoát thân', H.bac[11]], ['thua', 'Cắn trúng xương', H.bac[8]]], sao = (n, l = 's') => [0, 1, 2].map((i) => `<span class="s${i < n ? '' : ' tat'}">★</span>`).join('');
 const cot = (im, w, h, x, y, k) => { const q = document.createElement('canvas'); q.width = w; q.height = h; q.getContext('2d').drawImage(im, x, y, w / k, h / k, 0, 0, w, h); return q.toDataURL('image/png'); };
-const hinhKet = Object.fromEntries(KET.map(([k, , im]) => [k, cot(im, 420, 300, 40, 40, 1)]));
+const hinhKet = Object.fromEntries(KET.map(([k, , im]) => [k, cot(im, 340, 250, 10, 15, 1)]));
 // ảnh nhỏ của màn 1: chụp từ cảnh thật
-const nho = (() => { const q = document.createElement('canvas'); q.width = 1080; q.height = 1920; const t = M.moi(); t.t = 1; t.nongVe = 60; V.ve(q.getContext('2d'), t, { nen: 1 }); return cot(q, 480, 300, 290, 1170, .64); })();
+const nho = (() => { const q = document.createElement('canvas'); q.width = 1080; q.height = 1920; const t = M.moi(); t.t = 1; t.nongVe = 60; V.ve(q.getContext('2d'), t, { nen: 1 }); return cot(q, 480, 300, 290, 1240, .64); })();
 const KHOA = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function veChon() {
   const n = Object.keys(luu.ket).length; $('man').innerHTML = `<button data-di="choi"><img src="${nho}" alt=""><b>1. ${M.TEN}</b><small>${sao(luu.sao)}</small></button><button class="khoa" disabled><i>${KHOA}</i><b>2. Trả chân cho tui!</b><small>Sắp có</small></button>` + [3, 4, 5, 6].map((i) => `<button class="khoa" disabled><i>${KHOA}</i><b>${i}. ???</b><small>Sắp có</small></button>`).join('');
@@ -59,5 +59,5 @@ function khung(t) {
   if (!s) return; if (trang === 'choi' && !dung) { M.buoc(s, dt); nghe(); $('qua').hidden = !s.ket; $('goi').hidden = !!s.ket || !!s.viec; if (s.viec) giu = chon = null; if (s.xong) { s.noi = null; A.nhac({}); A.tieng(s.ket === 'thang' ? 'ket_thang' : 'ket_thua'); ket(); } }
   V.ve(g, s, { giu, em: it });
 }
-document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { requestAnimationFrame(khung); });
+document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { $('nap').hidden = true; $('chu').hidden = false; $('loa').hidden = false; requestAnimationFrame(khung); });
 if (location.hash === '#thu') globalThis.THU = { get s() { return s; }, M, V, A, di, ve: (o) => V.ve(g, s, { giu, ...o }) };

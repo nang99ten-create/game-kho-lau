@@ -5,11 +5,11 @@ G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../public'); O = s
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 sv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=G)); threading.Thread(target=sv.serve_forever, daemon=True).start()
-MON = dict(radio=(140, 425), ot=(300, 412), rau=(500, 425), quat=(935, 735), nap=(935, 950), cai=(120, 1080), dao=(300, 1085), ca=(950, 1085), da=(165, 1800)); DEN = dict(noi=(670, 1400), bac=(580, 800), meo=(180, 1450), bep=(600, 1760), cai=(120, 1080))
+MON = dict(radio=(155, 373), ot=(300, 398), rau=(490, 372), quat=(938, 660), nap=(940, 915), cai=(150, 1040), dao=(330, 1092), ca=(934, 1095), da=(151, 1798)); DEN = dict(noi=(670, 1400), bac=(580, 800), meo=(180, 1450), bep=(600, 1780), cai=(150, 1040))
 with P() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required']); g = b.new_context(viewport={'width': 390, 'height': 760}, device_scale_factor=2).new_page(); loi = []
     g.on('pageerror', lambda e: loi.append(str(e))); g.on('console', lambda m: loi.append(m.text) if m.type == 'error' else 0); g.on('response', lambda r: loi.append(f'{r.status} {r.url}') if r.status >= 400 else 0)
-    g.goto(f'http://127.0.0.1:{sv.server_port}/#thu'); g.wait_for_timeout(1200); n = [0]
+    g.goto(f'http://127.0.0.1:{sv.server_port}/#thu'); g.wait_for_selector('#chu:not([hidden])'); g.wait_for_timeout(500); n = [0]
     def chup(t): g.screenshot(path=f'{O}/{n[0]:02d}_{t}.png'); n[0] += 1
     def tua(d): g.evaluate("d=>{const{s,M}=THU;for(let i=0;i<d*30;i++)if(!s.xong)M.buoc(s,1/30)}", d); g.wait_for_timeout(120)
     def ranh():
