@@ -23,6 +23,7 @@ svg{width:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:roun
 #chu{justify-content:space-between;padding:15cqw 4cqw 5cqw}
 h1{font-size:15.6cqw;color:var(--giay);-webkit-text-stroke:3.4cqw var(--muc);paint-order:stroke fill;rotate:-3deg;filter:drop-shadow(0 1.8cqw 0 var(--muc))}
 h1 span{display:block;font-size:10.5cqw;color:var(--vang)}
+#dev0{position:absolute;left:4cqw;top:4cqw;min-height:44px;height:11cqw;padding:0 4cqw}#dev0.bat{background:var(--la);color:#fff}
 #chu nav{display:grid;grid-template-columns:1.25fr 1fr;gap:3.5cqw;width:100%}#chu nav button{min-height:max(54px,17cqw);padding:0 2cqw}
 /* chọn màn */
 .toi{background:var(--dem);padding:4cqw 5cqw;overflow-y:auto;justify-content:flex-start}

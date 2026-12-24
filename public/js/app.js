@@ -20,12 +20,13 @@ function datDev(o) { dev = o; try { o ? localStorage.setItem('dev', '1') : local
 function veChon() {
   const n = Object.keys(luu.ket).length;
   $('man').innerHTML = MAN.map(({ so, ten, co }) => { const mo = moKhoa(so), choi = co && mo; return `<div class="o${choi ? '' : ' khoa'}"><button ${choi ? 'data-di="choi"' : 'disabled'}>${co ? `<img src="${nho}" alt="">` : `<i>${KHOA}</i>`}<b>${so}. ${mo || so < 3 ? ten : '???'}</b><small>${choi ? sao(luu.sao) : co ? 'Thắng màn trước để mở' : dev ? 'Chưa làm' : 'Sắp có'}</small></button>${dev && co ? '<button class="q" data-quay>Quay video</button>' : ''}</div>`; }).join('');
-  $('tongket').textContent = n === 2 ? 'Màn 1: đã xem đủ 2 cái kết.' : `Màn 1: đã xem ${n} trong 2 cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'Dành cho dev';
+  $('tongket').textContent = n === 2 ? 'Màn 1: đã xem đủ 2 cái kết.' : `Màn 1: đã xem ${n} trong 2 cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'Dành cho dev'; $('dev0').className = dev ? 'bat' : '';
 }
 // ---- bảng dev: nhập mật khẩu, tự chơi, quay video
 let tu = null, dangQuay = 0, link = null; const bang = (k) => { for (const i of ['dmk', 'dquay']) $(i).hidden = i !== k; };
+$('dev0').onclick = () => { if (dev) return di('chon'); $('mdev').onclick(); };
 $('mdev').onclick = () => { if (dev) return datDev(false); $('mk').value = ''; $('mkl').textContent = ''; bang('dmk'); $('mk').focus(); };
-$('dmkf').onsubmit = async (e) => { e.preventDefault(); if (await bam($('mk').value) === MA) { bang(); datDev(true); A.tieng('s_dung'); } else { $('mkl').textContent = 'Sai mật khẩu.'; A.tieng('s_sai', .7); } $('mk').value = ''; };
+$('dmkf').onsubmit = async (e) => { e.preventDefault(); if (await bam($('mk').value) === MA) { bang(); datDev(true); if (trang !== 'chon') di('chon'); A.tieng('s_dung'); } else { $('mkl').textContent = 'Sai mật khẩu.'; A.tieng('s_sai', .7); } $('mk').value = ''; };
 $('cach').innerHTML = T.CACH.map((c, i) => `<label><input type="radio" name="cach" value="${i}"${i ? '' : ' checked'}><span>${c.ten}<small>${Math.round(T.daiCach(c))} giây</small></span></label>`).join('');
 const cach = () => T.CACH[+document.querySelector('[name=cach]:checked').value], nghiQuay = (o) => { $('tien').hidden = $('qxem').hidden = !o; $('bquay').hidden = $('bxem').hidden = $('cach').hidden = !!o; $('bdong').textContent = o ? 'Dừng quay' : 'Đóng'; };
 function moQuay() { if (trang === 'choi') tam(1), $('nghi').hidden = true; $('tai').hidden = true; $('qtin').textContent = 'Màn sẽ tự chơi từ đầu tới cuối.'; nghiQuay(0); bang('dquay'); }
@@ -76,5 +77,5 @@ function khung(t) {
   if (!s) return; if (trang === 'choi' && !dung) { if (tu) { tu.buoc(dt); if (tu.cam) A.tieng('s_cam'), tu.cam = 0; if (tu.tha) A.tieng('s_tha', .6), tu.tha = 0; } else M.buoc(s, dt); A.nghe(s, A); $('qua').hidden = !s.ket; $('goi').hidden = !!s.ket || !!s.viec; if (s.viec) giu = chon = null; if (s.xong) { s.noi = null; A.nhac({}); A.tieng(s.ket === 'thang' ? 'ket_thang' : 'ket_thua'); ket(); } }
   if (dangQuay) return; tu ? T.veTuChoi(g, tu) : V.ve(g, s, { giu, em: it });
 }
-document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { $('nap').hidden = true; $('chu').hidden = false; $('loa').hidden = false; requestAnimationFrame(khung); });
+document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { veChon(); $('nap').hidden = true; $('chu').hidden = false; $('loa').hidden = false; requestAnimationFrame(khung); });
 if (location.hash === '#thu') globalThis.THU = { get s() { return s; }, M, V, A, T, di, ve: (o) => V.ve(g, s, { giu, ...o }) };

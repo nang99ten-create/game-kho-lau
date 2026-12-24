@@ -8,7 +8,7 @@ sv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dire
 with P() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required']); g = b.new_context(viewport={'width': 412, 'height': 800}, device_scale_factor=2, accept_downloads=True).new_page(); loi = []
     g.on('pageerror', lambda e: loi.append(str(e))); g.on('console', lambda m: loi.append(m.text) if m.type == 'error' else 0); g.goto(f'http://127.0.0.1:{sv.server_port}/#thu'); g.wait_for_selector('#chu:not([hidden])')
-    g.click('text=Chọn màn'); g.wait_for_timeout(300); g.screenshot(path=f'{O}/1.png'); print('nút quay khi chưa vào dev:', g.locator('#man [data-quay]').count()); g.click('#mdev'); g.fill('#mk', 'sai-roi'); g.click('#dmkf .to'); g.wait_for_timeout(200); g.screenshot(path=f'{O}/2.png'); print(g.inner_text('#mkl'))
+    g.screenshot(path=f'{O}/1.png'); print('nút quay khi chưa vào dev:', g.locator('#man [data-quay]').count()); g.click('#dev0'); g.fill('#mk', 'sai-roi'); g.click('#dmkf .to'); g.wait_for_timeout(200); g.screenshot(path=f'{O}/2.png'); print(g.inner_text('#mkl'))
     g.fill('#mk', os.environ['MK']); g.click('#dmkf .to'); g.wait_for_timeout(300); g.screenshot(path=f'{O}/3.png'); print('nút quay khi vào dev:', g.locator('#man [data-quay]').count())
     g.click('#man [data-quay]'); g.wait_for_timeout(300); g.screenshot(path=f'{O}/4.png'); print(g.inner_text('#cach')); g.click('#bxem'); g.wait_for_timeout(9500); g.screenshot(path=f'{O}/5.png'); g.click('#c'); g.wait_for_timeout(300); g.screenshot(path=f'{O}/6.png'); g.click('#nghi [data-di=chu]'); g.click('text=Chọn màn')
     for i in (map(int, os.environ.get('CACH', '0').split(','))):
