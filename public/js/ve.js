@@ -1,7 +1,7 @@
 // Vẽ trạng thái màn 1 lên canvas 1080x1920
 import { MON, VUNG, VIEC } from './man1.js';
-export const W = 1080, H = 1920; const S = Math.sin, PI = Math.PI, MUC = '#2a2438', em = (p) => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
-let A, vien; export const dungHinh = (h) => { A = h; };
+export const W = 1080, H = 1920; const S = Math.sin, PI = Math.PI, MUC = '#2a2438', _em = (p) => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
+export const em = _em; let A, vien; export const dungHinh = (h) => { A = h; };
 // vẽ hình với điểm neo ở đáy: x là tâm thân (o.neo, phần bề ngang), y là chỗ chân chạm
 function anh(g, im, x, y, k, o = {}) { g.save(); g.translate(x, y); g.rotate(o.xoay || 0); g.scale(k * (o.lat || 1) * (o.nx || 1), k * (o.ny || 1)); g.drawImage(im, -im.width * (o.neo ?? .5), -im.height); g.restore(); }
 function vat(g, im, x, y, k, xoay = 0) { g.save(); g.translate(x, y); g.rotate(xoay); g.scale(k, k); g.drawImage(im, -im.width / 2, -im.height / 2); g.restore(); }
@@ -32,20 +32,20 @@ function bep(g, s, o) {
   const hinh = (k) => A.do[k === 'cai' && s.co.got ? 'caixuong' : k];
   for (const k in MON) if (s.con[k] && o.giu?.k !== k) { const m = MON[k], nh = s.nhac?.k === k && t - s.nhac.t0 < 4; if (nh) { g.fillStyle = `rgba(255,224,110,${.4 + .2 * S(t * 8)})`; g.beginPath(); g.arc(m.x, m.y, 125, 0, 7); g.fill(); } vat(g, hinh(k), m.x, m.y, k === 'cai' && s.co.got ? .64 : m.k, nh ? .1 * S(t * 14) : 0); if (k === 'cai' && v?.k === 'got' && q < .9) vat(g, A.do.dao, m.x + 40 + 30 * S(q * 21), m.y - 60, .7, -.3); }
   const mm = s.dang.m ?? (s.co.meo_no ? 2 : t % 7 < 4.4 ? 0 : 1); anh(g, A.meo[mm], mm === 1 ? 178 : 166, 1596, [.88, .78, .7, .7, .7, .7][mm], { ny: 1 + .012 * S(t * 3), xoay: mm === 1 ? .03 * S(t * 16) : 0 });
-  const k = s.dang.k ?? (s.co.rau ? 3 : s.nong > 72 ? 1 : 0), run = k === 0 || k === 5 ? 3 : k === 1 ? 2 : 0, ngoi = k === 7 || k === 11; let ky = 1650; if (k === 7) ky -= 330 * em((q - 3.4) * 1.1); if (k === 11) ky -= Math.abs(S(t * 7)) * 40;
+  const k = s.dang.k ?? (s.co.rau ? 3 : s.nong > 72 ? 1 : 0), run = k === 0 || k === 5 ? 3 : k === 1 ? 2 : 0, ngoi = k === 7 || k === 11; let ky = 1650; if (k === 7) ky -= 330 * em((t - s.fx.leo) * 1.1); if (k === 11) ky -= Math.abs(S(t * 7)) * 40;
   g.save(); g.beginPath(); g.roundRect(369, 1287, 579, 372, 24); if (ngoi) g.rect(330, 860, 660, 385); g.clip(); anh(g, A.kho[k], 650 + S(t * 47) * run, ky + S(t * 2) * 2, CO[k], { neo: NEO[k] }); g.restore(); noi(g, s);
   if (v?.k === 'nap') { const y = q < 2.8 ? 1262 - 300 * (1 - em(q * 5)) + S(t * 30) * 3 : 1262 - 1500 * (q - 2.8); anh(g, A.do.nap, 663, y, 2.56, { ny: .52, xoay: q > 2.8 ? (q - 2.8) * 1.2 : 0 }); }
   const fp = t - (s.fx.phun ?? -9); if (fp < 1) for (let i = 0; i < 26; i++) { const a = -PI / 2 + (i / 25 - .5) * 1.7, r = fp * (800 + (i * 97) % 500); g.fillStyle = '#e9c26a'; g.globalAlpha = 1 - fp; g.beginPath(); g.arc(660 + Math.cos(a) * r, 1220 + S(a) * r + fp * fp * 700, 15 - i % 8, 0, 7); g.fill(); g.globalAlpha = 1; }
   const fn = t - (s.fx.nhac ?? -99); if (fn < 5) for (let i = 0; i < 6; i++) { const u = (fn * .5 + i / 6) % 1; not(g, 215 + u * 240 + i * 12, 330 - u * 150 + 34 * S(i * 2), u); }
   if (b === 10) for (let i = 0; i < 3; i++) { const u = (t * .4 + i / 3) % 1; g.globalAlpha = 1 - u; g.font = `400 ${50 + u * 60}px Bungee,sans-serif`; g.lineWidth = 12; g.strokeStyle = MUC; g.fillStyle = '#cfe9ff'; g.strokeText('Z', 740 + u * 90, 720 - u * 190); g.fillText('Z', 740 + u * 90, 720 - u * 190); g.globalAlpha = 1; }
-  if (o.giu) { const d = o.giu; if (d.vung && VUNG[d.vung]) { const [x, y, w, h] = VUNG[d.vung]; g.setLineDash([26, 18]); g.lineDashOffset = -t * 60; g.lineWidth = 9; g.strokeStyle = '#fff6dc'; g.beginPath(); g.roundRect(x, y, w, h, 40); g.stroke(); g.setLineDash([]); } vat(g, hinh(d.k), d.x, d.y - 40, 1.02, .06 * S(t * 6)); }
+  if (o.giu) { const d = o.giu; if (d.vung && !o.sach && VUNG[d.vung]) { const [x, y, w, h] = VUNG[d.vung]; g.setLineDash([26, 18]); g.lineDashOffset = -t * 60; g.lineWidth = 9; g.strokeStyle = '#fff6dc'; g.beginPath(); g.roundRect(x, y, w, h, 40); g.stroke(); g.setLineDash([]); } vat(g, hinh(d.k), d.x, d.y - 40, 1.02, .06 * S(t * 6)); }
 }
 function quan(g, s) {
-  const t = s.t, q = t - s.viec.t0; g.drawImage(A.quan, 0, 0, W, H); const u = t - (s.fx.bien ?? 1e9), lat = u < 0 ? 0 : Math.min(1, u / .7), goc = Math.max(.04, Math.abs(Math.cos(lat * PI * 3)));
-  if (s.dang.b === 11) { const p = em((q - 11.8) * 2.5); g.save(); g.beginPath(); g.rect(485, 785, 510, 342); g.clip(); anh(g, A.bac[11], 740, 1168 + 400 * (1 - p), .74); g.restore(); }
+  const t = s.t; g.drawImage(A.quan, 0, 0, W, H); const u = t - (s.fx.bien ?? 1e9), lat = u < 0 ? 0 : Math.min(1, u / .7), goc = Math.max(.04, Math.abs(Math.cos(lat * PI * 3)));
+  if (s.dang.b === 11) { const p = em((t - s.fx.to) * 2.5); g.save(); g.beginPath(); g.rect(485, 785, 510, 342); g.clip(); anh(g, A.bac[11], 740, 1168 + 400 * (1 - p), .74); g.restore(); }
   g.save(); g.translate(748, 655); g.rotate(.022 * S(t * 2.2)); g.lineCap = 'round'; for (const [m, l] of [['#3a2114', 13], ['#c79a5e', 7]]) { g.strokeStyle = m; g.lineWidth = l; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(66 * d, 0); g.lineTo(100 * d * goc, 44); g.stroke(); } } g.scale(goc, 1); g.drawImage(A.do.bien, 0, 104, 392, 189, -152, 30, 304, 147);
   if (lat > .5) { g.font = '400 47px Bungee,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.fillStyle = '#fff3d6'; g.strokeStyle = '#4a2413'; g.lineWidth = 11; g.strokeText('PHỞ CHAY', 0, 106); g.fillText('PHỞ CHAY', 0, 106); } g.restore();
-  const f = t - (s.fx.tha ?? 1e9), k = s.dang.k, di = k === 8, i = di ? (Math.floor(t * 4) % 2 ? 9 : 8) : k, x = 235 + 270 * em((q - 6.2) / 2.8), nhay = k === 11 ? Math.abs(S(t * 8)) * 60 : 0, X = x + (k === 11 ? Math.max(0, f - .8) * 210 : 0);
+  const f = t - (s.fx.tha ?? 1e9), k = s.dang.k, di = k === 8, i = di ? (Math.floor(t * 4) % 2 ? 9 : 8) : k, x = 235 + 270 * em((t - s.tCanh) / 2), nhay = k === 11 ? Math.abs(S(t * 8)) * 60 : 0, X = x + (k === 11 ? Math.max(0, f - .8) * 210 : 0);
   g.fillStyle = 'rgba(20,10,20,.35)'; g.beginPath(); g.ellipse(X, 1652, 120, 17, 0, 0, 7); g.fill(); anh(g, A.kho[i], X, 1652 - nhay, 1.12, { neo: NEO[i], ny: 1 + .008 * S(t * 3) });
   if (f > 0) anh(g, A.meo[Math.floor(t * 8) % 2 ? 4 : 3], -230 + f * 640, 1850 - Math.abs(S(t * 12)) * 22, .98);
   if (!vien) { vien = g.createRadialGradient(540, 960, 560, 540, 960, 1120); vien.addColorStop(0, 'rgba(16,18,40,0)'); vien.addColorStop(1, 'rgba(16,18,40,.8)'); } g.fillStyle = vien; g.fillRect(0, 0, W, H);

@@ -10,6 +10,7 @@ Game giải đố kéo thả dọc 9:16. Trang tĩnh trong `public/`, không c�
 | `cong-cu/cat-anh.py` | Tách nền hồng và cắt dáng từ ảnh gốc |
 | `public/js/am.js` | Nhạc, tiếng động, giọng lắp bắp của nhân vật |
 | `public/js/app.js` | Trang chủ, chọn màn, kéo thả, màn hình kết |
+| `public/js/tu-choi.js` | Các cách tự chơi và xuất video MP4 (chế độ dev) |
 | `cong-cu/tao-nhac.py` | Soạn lại toàn bộ nhạc và tiếng động |
 | `cong-cu/thu.py` | Chơi thử tự động bằng Chrome, chụp hình từng cảnh |
 
