@@ -64,7 +64,7 @@ c.addEventListener('pointerup', buong); c.addEventListener('pointercancel', () =
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; A.mo(); if (b.dataset.di) di(b.dataset.di); if ('quay' in b.dataset) moQuay(); });
 $('goi').onclick = () => { M.nhac(s); }; $('k1').onclick = () => di('choi'); $('lai').onclick = () => di('choi'); $('qua').onclick = () => { s.xong = true; };
 function tam(o) { dung = true; $('nghi').hidden = false; $('nt').textContent = o ? 'Tạm dừng' : 'Âm thanh'; $('tiep').textContent = o ? 'Chơi tiếp' : 'Xong'; $('nh').hidden = !o; $('vn').value = A.chinh.nhac; $('vt').value = A.chinh.tieng; A.tieng('s_nut'); }
-$('dung').onclick = () => tam(1); $('loa').onclick = () => tam(0); $('tiep').onclick = () => { dung = false; $('nghi').hidden = true; if (trang === 'choi') $('choi').hidden = !!tu; A.tieng('s_nut'); };
+$('dung').onclick = () => tam(1); $('loa').onclick = $('loa2').onclick = () => tam(0); $('tiep').onclick = () => { dung = false; $('nghi').hidden = true; if (trang === 'choi') $('choi').hidden = !!tu; A.tieng('s_nut'); };
 $('vn').oninput = (e) => A.dat('nhac', +e.target.value); $('vt').oninput = (e) => A.dat('tieng', +e.target.value); $('vt').onchange = () => A.tieng('s_dung');
 addEventListener('visibilitychange', () => { if (document.hidden && trang === 'choi' && !dung) tam(1); });
 // ---- vòng lặp
