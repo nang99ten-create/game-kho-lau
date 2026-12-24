@@ -1,5 +1,9 @@
 {
   "name": "game-kho-lau",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "main": "src/may-chu.js",
+  // file tĩnh trong public được trả thẳng, chỉ đường dẫn /api/ mới chạy qua máy chủ đếm
+  "assets": { "directory": "./public", "binding": "TINH", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "DEM", "class_name": "Dem" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Dem"] }]
 }

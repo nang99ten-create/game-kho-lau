@@ -1,5 +1,5 @@
 // Trang chủ, chọn màn, điều khiển màn chơi, màn hình kết, chế độ dev
-import { napHinh } from './hinh.js'; import { napHinhMan } from './may.js'; import * as A from './am.js'; import * as T from './tu-choi.js';
+import { napHinh } from './hinh.js'; import { napHinhMan } from './may.js'; import * as A from './am.js'; import * as T from './tu-choi.js'; import { dem, vaoDev, raDev, veSo } from './dem.js';
 import { m1 } from './man1-goi.js'; import { m2, m3, m4 } from './man2-4.js'; import { m5, m6, m7 } from './man5-7.js'; import { m8, m9, m10 } from './man8-10.js';
 const $ = (i) => document.getElementById(i), c = $('c'), g = c.getContext('2d'), it = matchMedia('(prefers-reduced-motion:reduce)').matches, MAN = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10];
 const tien = (p) => { $('nap').firstElementChild.style.width = p * 100 + '%'; }; m1.V.dungHinh(await napHinh(tien)); const daNap = new Set([1]);
@@ -9,23 +9,25 @@ const doc = (n) => { try { const l = JSON.parse(localStorage.getItem('luu_' + n)
 // Người chơi thường phải thắng màn trước mới mở màn sau. Dev mở hết. (Khoá này chạy trong trình duyệt nên chỉ để ngăn người chơi thường.)
 let dev = false; try { dev = localStorage.getItem('dev') === '1'; } catch { } const moKhoa = (n) => dev || n === 1 || !!LUU[n - 1]?.ket.thang, choiTiep = () => MAN.find((m) => moKhoa(m.so) && !LUU[m.so].ket.thang)?.so || 1;
 const bam = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('khoau|' + t)))].map((b) => b.toString(16).padStart(2, '0')).join(''), MA = '5cf5c8a9cb4e0479a81e0ef6013ee951ae2a0dbee205ff0796bb9184e4d4fa77';
-function datDev(o) { dev = o; try { o ? localStorage.setItem('dev', '1') : localStorage.removeItem('dev'); } catch { } veChon(); }
+function datDev(o) { dev = o; try { o ? localStorage.setItem('dev', '1') : localStorage.removeItem('dev'); } catch { } if (!o) raDev(); veChon(); xemSo(); }
+// số người chơi: chỉ dev thấy, và lượt của dev không bị tính vào
+function xemSo() { $('hso').hidden = !dev; if (dev) veSo($('so'), (n) => MAN[n - 1]?.M.TEN || ''); }
 const KHOA = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sao = (n) => [0, 1, 2].map((i) => `<span class="s${i < n ? '' : ' tat'}">★</span>`).join('');
 function veChon() {
   $('man').innerHTML = MAN.map(({ so, M }) => { const mo = moKhoa(so); return `<div class="o${mo ? '' : ' khoa'}"><button ${mo ? `data-man="${so}"` : 'disabled'}>${mo ? `<img src="hinh/nho/${so}.webp" alt="" loading="lazy">` : `<i>${KHOA}</i>`}<b>${so}. ${mo ? M.TEN : '???'}</b><small>${mo ? sao(LUU[so].sao) : `Thắng màn ${so - 1} để mở`}</small></button>${dev ? `<button class="q" data-quay="${so}">Quay video</button>` : ''}</div>`; }).join('');
-  const kets = MAN.reduce((a, m) => a + Object.keys(LUU[m.so].ket).length, 0), n = MAN.filter((m) => LUU[m.so].ket.thang).length, giua = n > 0 && n < MAN.length; $('tongket').textContent = `Đã thắng ${n} trong ${MAN.length} màn, xem ${kets} trong ${MAN.length * 2} cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'Dành cho dev'; $('dev0').className = dev ? 'bat' : '';
+  const kets = MAN.reduce((a, m) => a + Object.keys(LUU[m.so].ket).length, 0), n = MAN.filter((m) => LUU[m.so].ket.thang).length, giua = n > 0 && n < MAN.length; $('tongket').textContent = `Đã thắng ${n} trong ${MAN.length} màn, xem ${kets} trong ${MAN.length * 2} cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'dev'; $('dev0').className = dev ? 'bat' : '';
   $('bchoi').textContent = giua ? `Chơi màn ${choiTiep()}` : 'Chơi'; $('bchoi').classList.toggle('dai', giua);
 }
 async function nap(m) { if (daNap.has(m.so)) return true; tien(0); $('nap').hidden = false; try { m.V.dungHinh(await napHinhMan(m.so, tien)); daNap.add(m.so); return true; } catch { $('loi').hidden = false; setTimeout(() => { $('loi').hidden = true; }, 4000); return false; } finally { $('nap').hidden = true; } }
 const nen = m1.M.moi(); nen.nong = nen.nongVe = 45;
 function hien(t) { trang = t; dung = false; tu = null; giu = chon = null; for (const k of ['chu', 'chon', 'choi', 'ket', 'nghi']) $(k).hidden = k !== t; $('loa').hidden = t !== 'chu'; $('nquay').hidden = !dev; }
 let luot = 0;
-function di(t) { luot++; A.tieng('s_nut'); veChon(); hien(t); A.nhac({ nhac_chu: .8 }); }
+function di(t) { luot++; A.tieng('s_nut'); veChon(); if (t === 'chon') xemSo(); hien(t); A.nhac({ nhac_chu: .8 }); }
 async function choi(so, cach) {
-  const l = ++luot, m = MAN[so - 1]; if (!moKhoa(so)) return; A.tieng('s_nut'); if (!await nap(m) || l !== luot) return; man = m; hien('choi'); if (cach) { tu = T.tuChoi(man, cach); s = tu.s; $('choi').hidden = true; } else { s = man.M.moi(); man.M.batDau(s, 'mo'); } A.nhac(man.nhac);
+  const l = ++luot, m = MAN[so - 1]; if (!moKhoa(so)) return; A.tieng('s_nut'); if (!await nap(m) || l !== luot) return; man = m; hien('choi'); if (cach) { tu = T.tuChoi(man, cach); s = tu.s; $('choi').hidden = true; } else { s = man.M.moi(); man.M.batDau(s, 'mo'); if (!dev) dem('choi', so); } A.nhac(man.nhac);
 }
 function ket() {
-  const { D, so } = man, w = s.ket === 'thang', luu = LUU[so], n = w ? Math.max(1, s.tim) : 0, tuDong = !!tu; tu = null; if (!tuDong) { luu.ket[s.ket] = 1; luu.sao = Math.max(luu.sao, n); ghi(so, luu); } trang = 'ket'; $('ket').hidden = false; $('choi').hidden = true; veChon();
+  const { D, so } = man, w = s.ket === 'thang', luu = LUU[so], n = w ? Math.max(1, s.tim) : 0, tuDong = !!tu; tu = null; if (!tuDong) { luu.ket[s.ket] = 1; luu.sao = Math.max(luu.sao, n); ghi(so, luu); if (!dev) dem(s.ket, so); } trang = 'ket'; $('ket').hidden = false; $('choi').hidden = true; veChon();
   $('sao').innerHTML = w ? sao(n) : ''; $('sao').hidden = !w; $('kt').textContent = D.tde[w ? 0 : 1]; const sau = w && so < MAN.length && moKhoa(so + 1);
   $('kl').textContent = w ? D.hoi : 'Mách nhỏ: ' + man.M.goiY(s)[1]; $('bo').innerHTML = D.ket.map(([h, t], i) => { const co = luu.ket[i ? 'thua' : 'thang']; return `<figure>${co ? `<img src="hinh/${so > 1 ? `m${so}/` : ''}${h}.webp" alt="">` : '<i>?</i>'}${co ? t : i && w ? 'Thử làm sai xem' : 'Chưa mở'}</figure>`; }).join('');
   $('k1').textContent = sau ? 'Màn sau' : w ? 'Chơi lại' : 'Thử lại'; $('k1').onclick = () => choi(sau ? so + 1 : so); $('k2').hidden = !sau; $('k3').hidden = sau;
@@ -52,7 +54,7 @@ addEventListener('visibilitychange', () => { if (document.hidden && trang === 'c
 // ---- bảng dev: nhập mật khẩu, tự chơi, quay video
 let dangQuay = 0, link = null, mq = m1; const bang = (k) => { for (const i of ['dmk', 'dquay']) $(i).hidden = i !== k; };
 $('mdev').onclick = () => { if (dev) return datDev(false); $('mk').value = ''; $('mkl').textContent = ''; bang('dmk'); $('mk').focus(); }; $('dev0').onclick = () => dev ? di('chon') : $('mdev').onclick();
-$('dmkf').onsubmit = async (e) => { e.preventDefault(); if (await bam($('mk').value) === MA) { bang(); datDev(true); if (trang !== 'chon') di('chon'); A.tieng('s_dung'); } else { $('mkl').textContent = 'Sai mật khẩu.'; A.tieng('s_sai', .7); } $('mk').value = ''; };
+$('dmkf').onsubmit = async (e) => { e.preventDefault(); const mk = $('mk').value; if (await bam(mk) === MA) { await vaoDev(mk); bang(); datDev(true); if (trang !== 'chon') di('chon'); A.tieng('s_dung'); } else { $('mkl').textContent = 'Sai mật khẩu.'; A.tieng('s_sai', .7); } $('mk').value = ''; };
 const cach = () => mq.cach[+document.querySelector('[name=cach]:checked').value], nghiQuay = (o) => { $('tien').hidden = $('qxem').hidden = !o; $('bquay').hidden = $('bxem').hidden = $('cach').hidden = !!o; $('bdong').textContent = o ? 'Dừng quay' : 'Đóng'; };
 async function moQuay(so) {
   if (trang === 'choi') tam(1), $('nghi').hidden = true; mq = MAN[so - 1]; if (!await nap(mq)) return; $('qten').textContent = `Quay màn ${so}`; $('cach').innerHTML = mq.cach.map((k, i) => `<label><input type="radio" name="cach" value="${i}"${i ? '' : ' checked'}><span>${k.ten}<small>${Math.round(T.daiCach(mq, k))} giây</small></span></label>`).join(''); $('tai').hidden = true; $('qtin').textContent = 'Màn sẽ tự chơi từ đầu tới cuối.'; nghiQuay(0); bang('dquay');
@@ -71,5 +73,5 @@ function khung(t) {
   if (!s) return; if (trang === 'choi' && !dung) { if (tu) { tu.buoc(dt); if (tu.cam) A.tieng('s_cam'), tu.cam = 0; if (tu.tha) A.tieng('s_tha', .6), tu.tha = 0; } else man.M.buoc(s, dt); A.nghe(s, A); $('qua').hidden = !s.ket; $('goi').hidden = !!s.ket || !!s.viec; if (s.viec) giu = chon = null; if (s.xong) { s.noi = null; A.nhac({}); A.tieng(s.ket === 'thang' ? 'ket_thang' : 'ket_thua'); ket(); } }
   tu ? T.veTuChoi(man, g, tu) : man.V.ve(g, s, { giu, em: it });
 }
-document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { $('nap').hidden = true; di('chu'); requestAnimationFrame(khung); });
+document.fonts.ready.then(() => Promise.all(['700 46px "Be Vietnam Pro"', '400 58px Bungee'].map((f) => document.fonts.load(f, 'ẾỐươ')))).finally(() => { $('nap').hidden = true; di('chu'); requestAnimationFrame(khung); if (!dev) dem('vao'); });
 if (location.hash === '#thu') globalThis.THU = { get s() { return s; }, get man() { return man; }, MAN, A, T, choi, nap, LUU };

@@ -10,15 +10,17 @@
 <div id="nap" role="status" aria-label="Đang tải"><i></i></div>
 <p id="loi" role="alert" hidden>Không tải được màn này. Kiểm tra mạng rồi thử lại nhé.</p>
 <section id="chu" class="trang" hidden>
-<button id="dev0">Dev</button>
 <h1><span>Trốn đi</span> Khô Lâu</h1>
 <nav><button class="to" id="bchoi">Chơi</button><button data-di="chon">Chọn màn</button></nav>
+<button id="dev0" title="Chức năng này cho nhà phát triển, bạn không cần để tâm" aria-label="Dành cho nhà phát triển">dev</button>
 </section>
 
 <section id="chon" class="trang toi" hidden>
 <header><button class="tron" data-di="chu" aria-label="Về trang chủ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Chọn màn</h2></header>
+<section id="hso" hidden><h3>Người chơi (chỉ dev thấy)</h3><div id="so">Đang lấy số liệu...</div></section>
 <div id="man"></div>
-<p id="tongket"></p><button id="mdev">Dành cho dev</button>
+<p id="tongket"></p>
+<button id="mdev">dev</button>
 </section>
 
 <section id="choi" class="trang rong" hidden>
@@ -41,7 +43,7 @@
 <button class="to" id="tiep">Chơi tiếp</button><div class="hai" id="nh"><button id="lai">Chơi lại</button><button data-di="chu">Trang chủ</button></div>
 </div></section>
 <section id="dmk" class="trang mo" hidden><form class="giay" id="dmkf">
-<h2>Dành cho dev</h2><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="off" required><p id="mkl" role="alert"></p>
+<h2>Dành cho dev</h2><p class="nho">Chức năng này cho nhà phát triển, bạn không cần để tâm.</p><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="off" required><p id="mkl" role="alert"></p>
 <button class="to">Vào</button><button type="button" onclick="document.getElementById('dmk').hidden=true">Đóng</button></form></section>
 <section id="dquay" class="trang mo" hidden><div class="giay">
 <h2 id="qten">Quay video</h2><div id="cach"></div><div id="tien" hidden><b></b></div><canvas id="qxem" width="1080" height="1920" hidden></canvas><p id="qtin" role="status"></p>

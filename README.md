@@ -20,3 +20,8 @@ Game giải đố kéo thả dọc 9:16. Trang tĩnh trong `public/`, không c�
 Tiến độ lưu trong trình duyệt người chơi, mỗi màn một ô `luu_<số>`. Thêm màn mới: chép một khối `taoMan({...})`, thêm vào `MAN` trong `app.js`, thêm ảnh nhỏ `public/hinh/nho/<số>.webp`.
 
 Một số tiếng động lấy từ SFX Kit by Wyzowl (CC0). Chữ Bungee và Be Vietnam Pro (OFL).
+
+## Đếm người chơi
+
+`src/may-chu.js` là máy chủ nhỏ chạy trên Cloudflare (Durable Object, bản miễn phí dùng được). Nhận `/api/dem` (vào, chơi, thắng, thua), trả số liệu ở `/api/so` cho người đã nhập mật khẩu dev. Mỗi trình duyệt có một mã ngẫu nhiên, không lưu tên hay IP. Lượt của dev và lượt tự chơi không bị tính. Đổi mật khẩu dev thì đổi mã SHA-256 ở cả `src/may-chu.js` và `public/js/app.js`.
+Thử trên máy: `npx wrangler dev`.
