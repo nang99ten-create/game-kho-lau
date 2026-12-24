@@ -11,8 +11,9 @@ with P() as p:
     g.screenshot(path=f'{O}/1.png'); print('nút quay khi chưa vào dev:', g.locator('#man [data-quay]').count()); g.click('#dev0'); g.fill('#mk', 'sai-roi'); g.click('#dmkf .to'); g.wait_for_timeout(200); g.screenshot(path=f'{O}/2.png'); print(g.inner_text('#mkl'))
     g.fill('#mk', os.environ['MK']); g.click('#dmkf .to'); g.wait_for_timeout(300); g.screenshot(path=f'{O}/3.png'); print('nút quay khi vào dev:', g.locator('#man [data-quay]').count())
     for so in map(int, os.environ.get('MAN', '1').split(',')):
-        g.click(f'#man [data-quay="{so}"]'); g.wait_for_selector('#dquay:not([hidden])'); g.screenshot(path=f'{O}/4.png'); print('màn', so, g.inner_text('#cach').replace(chr(10), ' ')); g.locator('[name=cach]').nth(int(os.environ.get('CACH', '0'))).check(); t = time.time(); g.click('#bquay'); g.wait_for_selector('#tai:not([hidden])', timeout=580000); print('   quay mất', round(time.time() - t), 'giây.', g.inner_text('#qtin'))
-        with g.expect_download() as d: g.click('#tai')
+        g.click(f'#man [data-quay="{so}"]'); g.wait_for_selector('#dquay:not([hidden])'); g.screenshot(path=f'{O}/4.png'); print('màn', so, g.inner_text('#cach').replace(chr(10), ' ')); g.locator('[name=cach]').nth(int(os.environ.get('CACH', '0'))).check(); t = time.time()
+        with g.expect_download(timeout=580000) as d: g.click('#bquay')
+        print('   quay mất', round(time.time() - t), 'giây.', g.inner_text('#qtin'), d.value.suggested_filename); g.screenshot(path=f'{O}/8.png')
         d.value.save_as(f'{O}/m{so}.mp4'); g.click('#bdong')
     g.click('#man [data-quay]'); g.wait_for_selector('#dquay:not([hidden])'); g.click('#bxem'); g.wait_for_timeout(5000); assert g.evaluate('THU.s.t') > 3; g.click('#c'); g.wait_for_timeout(200); g.click('#nghi [data-di=chu]')
     print('LỖI:', loi); b.close()
