@@ -18,11 +18,12 @@ function veChon() {
   const kets = MAN.reduce((a, m) => a + Object.keys(LUU[m.so].ket).length, 0), n = MAN.filter((m) => LUU[m.so].ket.thang).length, giua = n > 0 && n < MAN.length; $('tongket').textContent = `Đã thắng ${n} trong ${MAN.length} màn, xem ${kets} trong ${MAN.length * 2} cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'dev'; $('dev0').className = dev ? 'bat' : '';
   $('bchoi').textContent = giua ? `Chơi màn ${choiTiep()}` : 'Chơi'; $('bchoi').classList.toggle('dai', giua);
 }
-async function nap(m) { if (daNap.has(m.so)) return true; tien(0); $('nap').hidden = false; try { m.V.dungHinh(await napHinhMan(m.so, tien)); daNap.add(m.so); return true; } catch { $('loi').hidden = false; setTimeout(() => { $('loi').hidden = true; }, 4000); return false; } finally { $('nap').hidden = true; } }
+async function nap(m) { const g = A.napNoi(m.so), cho = Promise.race([g, new Promise((r) => setTimeout(r, 3500))]); const ok = await napHinhVe(m); if (ok) await cho; return ok; }
+async function napHinhVe(m) { if (daNap.has(m.so)) return true; tien(0); $('nap').hidden = false; try { m.V.dungHinh(await napHinhMan(m.so, tien)); daNap.add(m.so); return true; } catch { $('loi').hidden = false; setTimeout(() => { $('loi').hidden = true; }, 4000); return false; } finally { $('nap').hidden = true; } }
 const nen = m1.M.moi(); nen.nong = nen.nongVe = 45;
 function hien(t) { trang = t; dung = false; tu = null; giu = chon = null; for (const k of ['chu', 'chon', 'choi', 'ket', 'nghi']) $(k).hidden = k !== t; $('loa').hidden = t !== 'chu'; $('nquay').hidden = !dev; }
 let luot = 0;
-function di(t) { luot++; A.tieng('s_nut'); veChon(); if (t === 'chon') xemSo(); hien(t); A.nhac({ nhac_chu: .8 }); }
+function di(t) { luot++; A.imNoi(); A.tieng('s_nut'); veChon(); if (t === 'chon') xemSo(); hien(t); A.nhac({ nhac_chu: .8 }); }
 async function choi(so, cach) {
   const l = ++luot, m = MAN[so - 1]; if (!moKhoa(so)) return; A.tieng('s_nut'); if (!await nap(m) || l !== luot) return; man = m; hien('choi'); if (cach) { tu = T.tuChoi(man, cach); s = tu.s; $('choi').hidden = true; } else { s = man.M.moi(); man.M.batDau(s, 'mo'); if (!dev) dem('choi', so); } A.nhac(man.nhac);
 }
@@ -46,10 +47,10 @@ c.addEventListener('pointermove', (e) => { if (!giu || chon) return; const [x, y
 c.addEventListener('pointerup', (e) => { if (!giu || chon) return; const [x, y] = vt(e); if (Math.hypot(x - giu.x0, y - giu.y0) < 26) { chon = giu.k; giu.vung = null; } else tha(x, y); }); c.addEventListener('pointercancel', () => { giu = chon = null; });
 // ---- nút
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; A.mo(); const d = b.dataset; if (d.di) di(d.di); if (d.man) choi(+d.man); if ('quay' in d) moQuay(+d.quay || man.so); });
-$('bchoi').onclick = () => choi(choiTiep()); $('goi').onclick = () => man.M.nhac(s); $('lai').onclick = $('k2').onclick = () => choi(man.so); $('qua').onclick = () => { s.xong = true; };
-function tam(o) { dung = true; $('nghi').hidden = false; $('nt').textContent = o ? 'Tạm dừng' : 'Âm thanh'; $('tiep').textContent = o ? 'Chơi tiếp' : 'Xong'; $('nh').hidden = !o; $('vn').value = A.chinh.nhac; $('vt').value = A.chinh.tieng; A.tieng('s_nut'); }
+$('bchoi').onclick = () => choi(choiTiep()); $('goi').onclick = () => man.M.nhac(s); $('lai').onclick = $('k2').onclick = () => choi(man.so); $('qua').onclick = () => { A.imNoi(); s.xong = true; };
+function tam(o) { dung = true; $('nghi').hidden = false; $('nt').textContent = o ? 'Tạm dừng' : 'Âm thanh'; $('tiep').textContent = o ? 'Chơi tiếp' : 'Xong'; $('nh').hidden = !o; $('vn').value = A.chinh.nhac; $('vt').value = A.chinh.tieng; $('vg').value = A.chinh.noi; A.tieng('s_nut'); }
 $('dung').onclick = () => tam(1); $('loa').onclick = $('loa2').onclick = () => tam(0); $('tiep').onclick = () => { dung = false; $('nghi').hidden = true; if (trang === 'choi') $('choi').hidden = !!tu; A.tieng('s_nut'); };
-$('vn').oninput = (e) => A.dat('nhac', +e.target.value); $('vt').oninput = (e) => A.dat('tieng', +e.target.value); $('vt').onchange = () => A.tieng('s_dung');
+$('vn').oninput = (e) => A.dat('nhac', +e.target.value); $('vt').oninput = (e) => A.dat('tieng', +e.target.value); $('vg').oninput = (e) => A.dat('noi', +e.target.value); $('vt').onchange = () => A.tieng('s_dung');
 addEventListener('visibilitychange', () => { if (document.hidden && trang === 'choi' && !dung) tam(1); });
 // ---- bảng dev: nhập mật khẩu, tự chơi, quay video
 let dangQuay = 0, link = null, mq = m1; const bang = (k) => { for (const i of ['dmk', 'dquay']) $(i).hidden = i !== k; };

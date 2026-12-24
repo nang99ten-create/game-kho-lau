@@ -26,14 +26,14 @@ function bong(g, s) {
 }
 function bep(g, s, o) {
   const t = s.t, v = s.viec, q = v ? t - v.t0 : 0; g.drawImage(A.bep, 0, 0, W, H);
-  const b = s.dang.b ?? (s.co.co_cai ? 7 : (t % 9 < 5 ? 0 : 3)), im = A.bac[b], bx = 585 + (b === 1 ? 20 : b === 4 ? 10 : 0) + (v ? 0 : S(t * .7) * 10), tho = 1 + .008 * S(t * (b === 10 ? 1.6 : 2.6));
+  const b = s.dang.b ?? (s.co.co_cai ? 7 : (t % 9 < 5 ? 0 : 3)), im = A.bac[b], bx = 585 + (b === 1 ? 20 : b === 4 ? 10 : 0) + (v ? 0 : S(t * .7) * 10), dangNoi = (ai) => (s.noi?.ai === ai && t < s.noiXong ? Math.abs(S((t - s.noi.t0) * 11)) : 0), tho = 1 + .008 * S(t * (b === 10 ? 1.6 : 2.6)) + .016 * dangNoi('bac');
   g.save(); g.beginPath(); g.rect(0, 0, W, 1104); if (b === 4) g.rect(690, 1100, 300, 140); g.clip(); anh(g, im, bx, 1214 + (b === 4 ? 72 : 0), 1.42, { ny: tho, nx: 2 - tho, xoay: b === 6 ? .035 * S(t * 11) : b === 8 ? .012 * S(t * 40) : 0 }); g.restore();
   lua(g, t, .8 + s.nongVe / 200 + (t - (s.fx.lua ?? -9) < 3 ? 1.5 * (1 - (t - s.fx.lua) / 3) : 0));
   const hinh = (k) => A.do[k === 'cai' && s.co.got ? 'caixuong' : k];
   for (const k in MON) if (s.con[k] && o.giu?.k !== k) { const m = MON[k], nh = s.nhac?.k === k && t - s.nhac.t0 < 4; if (nh) { g.fillStyle = `rgba(255,224,110,${.4 + .2 * S(t * 8)})`; g.beginPath(); g.arc(m.x, m.y, 125, 0, 7); g.fill(); } vat(g, hinh(k), m.x, m.y, k === 'cai' && s.co.got ? .64 : m.k, nh ? .1 * S(t * 14) : 0); if (k === 'cai' && v?.k === 'got' && q < .9) vat(g, A.do.dao, m.x + 40 + 30 * S(q * 21), m.y - 60, .7, -.3); }
   const mm = s.dang.m ?? (s.co.meo_no ? 2 : t % 7 < 4.4 ? 0 : 1); anh(g, A.meo[mm], mm === 1 ? 178 : 166, 1596, [.88, .78, .7, .7, .7, .7][mm], { ny: 1 + .012 * S(t * 3), xoay: mm === 1 ? .03 * S(t * 16) : 0 });
   const k = s.dang.k ?? (s.co.rau ? 3 : s.nong > 72 ? 1 : 0), run = k === 0 || k === 5 ? 3 : k === 1 ? 2 : 0, ngoi = k === 7 || k === 11; let ky = 1650; if (k === 7) ky -= 330 * em((t - s.fx.leo) * 1.1); if (k === 11) ky -= Math.abs(S(t * 7)) * 40;
-  g.save(); g.beginPath(); g.roundRect(369, 1287, 579, 372, 24); if (ngoi) g.rect(330, 860, 660, 385); g.clip(); anh(g, A.kho[k], 650 + S(t * 47) * run, ky + S(t * 2) * 2, CO[k], { neo: NEO[k] }); g.restore(); noi(g, s);
+  g.save(); g.beginPath(); g.roundRect(369, 1287, 579, 372, 24); if (ngoi) g.rect(330, 860, 660, 385); g.clip(); anh(g, A.kho[k], 650 + S(t * 47) * run, ky + S(t * 2) * 2 - 9 * dangNoi('kho'), CO[k], { neo: NEO[k] }); g.restore(); noi(g, s);
   if (v?.k === 'nap') { const y = q < 2.8 ? 1262 - 300 * (1 - em(q * 5)) + S(t * 30) * 3 : 1262 - 1500 * (q - 2.8); anh(g, A.do.nap, 663, y, 2.56, { ny: .52, xoay: q > 2.8 ? (q - 2.8) * 1.2 : 0 }); }
   const fp = t - (s.fx.phun ?? -9); if (fp < 1) for (let i = 0; i < 26; i++) { const a = -PI / 2 + (i / 25 - .5) * 1.7, r = fp * (800 + (i * 97) % 500); g.fillStyle = '#e9c26a'; g.globalAlpha = 1 - fp; g.beginPath(); g.arc(660 + Math.cos(a) * r, 1220 + S(a) * r + fp * fp * 700, 15 - i % 8, 0, 7); g.fill(); g.globalAlpha = 1; }
   const fn = t - (s.fx.nhac ?? -99); if (fn < 5) for (let i = 0; i < 6; i++) { const u = (fn * .5 + i / 6) % 1; not(g, 215 + u * 240 + i * 12, 330 - u * 150 + 34 * S(i * 2), u); }

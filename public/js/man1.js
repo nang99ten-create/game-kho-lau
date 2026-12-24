@@ -1,4 +1,5 @@
 // Màn 1: Nồi phở thiếu xương. Chỉ có luật, lời thoại và mốc thời gian, không vẽ gì ở đây.
+import { ghiCau } from './noi.js';
 export const TEN = 'Nồi phở thiếu xương';
 // chỗ để từng món và nơi thả được
 export const MON = { // x, y là tâm; k là cỡ
@@ -32,9 +33,9 @@ const CAU = {
   'ca>bac': [BAC, 'Cá này của con Mướp.'], 'ca>noi': [KHO, 'Đừng! Con mèo nhào vô bây giờ!'], 'radio>noi': [KHO, 'Đừng thả radio vô nước, giật chết!'], 'quat>bac': [BAC, 'Mát quá con ơi!'], 'ot>bac': [BAC, 'Phở của tui không cần cay.'], 'nap>bac': [BAC, 'Nắp này của nồi mà?'],
   'rau>meo': [KHO, 'Mèo đâu có ăn rau!'], 'radio>meo': [KHO, 'Mèo nghe cải lương hả trời?'], 'da>meo': [KHO, 'Tội nó, lạnh!'],
 };
-export function moi() { return { t: 0, nong: 40, nongVe: 40, tim: 3, dem: 0, co: {}, con: Object.fromEntries(Object.keys(MON).map((k) => [k, true])), viec: null, noi: null, fx: {}, canh: 'bep', ket: null, xong: false, cho: 0, soi: false, dang: {}, ra: [], sai: 0, rung: 0 }; }
-export function batDau(s, k) { s.viec = { k, t0: s.t, i: 0 }; s.dang = {}; if (VIEC[k].ket) { s.ket = k; s.noi = null; } }
-function cau(s, n) { s.noi = { ai: n[0], chu: n[1], t0: s.t, dai: 1.3 + n[1].length * .05 }; s.ra.push({ noi: n }); }
+export function moi() { return { so: 1, t: 0, noiXong: 0, nong: 40, nongVe: 40, tim: 3, dem: 0, co: {}, con: Object.fromEntries(Object.keys(MON).map((k) => [k, true])), viec: null, noi: null, fx: {}, canh: 'bep', ket: null, xong: false, cho: 0, soi: false, dang: {}, ra: [], sai: 0, rung: 0 }; }
+export function batDau(s, k) { s.viec = { k, t0: s.t, i: 0 }; if (s.t < s.noiXong) { s.noiXong = 0; s.ra.push({ im: 1 }); } s.dang = {}; if (VIEC[k].ket) { s.ket = k; s.noi = null; } }
+const cau = (s, n) => ghiCau(s, 1, n, 1.3 + n[1].length * .05);
 export const dich = (x, y) => Object.keys(VUNG).find((k) => { const [a, b, c, d] = VUNG[k]; return x > a && x < a + c && y > b && y < b + d; });
 // thả món k tại (x, y). Trả về true nếu món đó được dùng
 export function tha(s, k, x, y) {
@@ -57,17 +58,17 @@ export function goiY(s) {
   return ['radio', 'Giờ mở nhạc cho bác ngủ là đẹp!'];
 }
 export function nhac(s) { if (s.viec || s.ket) return; const [k, c] = goiY(s); s.nhac = { k, t0: s.t }; cau(s, [KHO, c]); }
-export function boQua(s) { if (s.viec?.k === 'mo') { s.viec = null; s.noi = null; s.dang = {}; } }
+export function boQua(s) { if (s.viec?.k === 'mo') { s.viec = null; s.noi = null; s.dang = {}; s.noiXong = 0; s.ra.push({ im: 1 }); } }
 export function buoc(s, dt) {
   s.t += dt; s.rung = Math.max(0, s.rung - dt * 2.2); const v = s.viec;
   if (v) {
-    const D = VIEC[v.k], q = s.t - v.t0;
+    const D = VIEC[v.k]; let q = s.t - v.t0;
     while (v.i < D.moc.length && D.moc[v.i][0] <= q) {
-      const e = D.moc[v.i++][1]; for (const a of 'bkm') if (a in e) s.dang[a] = e[a];
+      const e = D.moc[v.i][1]; if (e.noi && s.t < s.noiXong) { q = D.moc[v.i][0]; v.t0 = s.t - q; break; } v.i++; for (const a of 'bkm') if (a in e) s.dang[a] = e[a];
       if (e.dat) s.co[e.dat] = true; if (e.fx) s.fx[e.fx] = s.t; if (e.nong) s.nong = Math.min(100, Math.max(5, s.nong + e.nong)); if (e.tim) s.tim += e.tim; if (e.rung) s.rung = e.rung; if (e.canh) { s.canh = e.canh; s.tCanh = s.t; }
       if (e.noi) cau(s, e.noi); if (e.sfx) s.ra.push({ sfx: e.sfx }); if ('am' in e) s.ra.push({ am: e.am });
     }
-    if (q >= D.dai) {
+    if (q >= D.dai && s.t >= s.noiXong) {
       if (D.ket) { s.xong = true; return; } s.viec = null; s.dang = {};
       if (s.tim <= 0 || s.nong >= 100) batDau(s, 'thua'); else if (s.dem >= 3 && !s.soi && v.k !== 'mo') { s.soi = true; batDau(s, s.co.rau ? 'soi_an' : 'soi_lo'); }
     }
