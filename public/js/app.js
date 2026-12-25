@@ -29,7 +29,7 @@ async function choi(so, cach) {
 function ket() {
   const { D, so } = man, w = s.ket === 'thang', luu = LUU[so], n = w ? Math.max(1, s.tim) : 0, tuDong = !!tu; tu = null; if (!tuDong) { luu.ket[s.ket] = 1; luu.sao = Math.max(luu.sao, n); ghi(so, luu); if (!dev) dem(s.ket, D.dem); } trang = 'ket'; $('ket').hidden = false; $('choi').hidden = true; veChon();
   $('sao').innerHTML = w ? sao(n) : ''; $('sao').hidden = !w; $('kt').textContent = D.tde[w ? 0 : 1]; const sau = w && moKhoa(so + 1);
-  $('kl').textContent = w ? D.hoi + (so === MAN.length && SAU.length ? ` Màn ${so + 1} sắp ra mắt.` : '') : 'Mách nhỏ: ' + man.M.goiY(s)[1]; $('bo').innerHTML = D.ket.map(([h, t], i) => { const co = luu.ket[i ? 'thua' : 'thang']; return `<figure>${co ? `<img src="hinh/m${so}/${h}.webp" alt="">` : '<i>?</i>'}${co ? t : i && w ? 'Thử làm sai xem' : 'Chưa mở'}</figure>`; }).join('');
+  $('kl').textContent = w ? D.hoi + (so === MAN.length && SAU.length ? ` Màn ${so + 1} sắp ra mắt.` : '') : 'Mách nhỏ: ' + man.M.goiY(s)[1]; $('bo').innerHTML = D.ket.map(([h, t], i) => { const co = luu.ket[i ? 'thua' : 'thang']; return `<figure>${co ? `<img src="hinh/${h.includes("/") ? h : `m${so}/${h}`}.webp" alt="">` : '<i>?</i>'}${co ? t : i && w ? 'Thử làm sai xem' : 'Chưa mở'}</figure>`; }).join('');
   $('k1').textContent = sau ? 'Màn sau' : w ? 'Chơi lại' : 'Thử lại'; $('k1').onclick = () => choi(sau ? so + 1 : so); $('k2').hidden = !sau; $('k3').hidden = sau;
   if (w) { for (let i = 0; i < n; i++) setTimeout(() => A.tieng('s_sao'), 250 + i * 350); } else A.tieng('s_san2'); const l = luot; setTimeout(() => trang === 'ket' && l === luot && A.nhac({ nhac_bia: .6 }), 2200); $('k1').focus({ preventScroll: true });
 }
