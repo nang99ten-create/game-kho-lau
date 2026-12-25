@@ -1,4 +1,4 @@
-import { layCau } from './noi.js';
+import { layCau } from './noi.js'; import { CAI } from './may.js';
 // Âm thanh. "Bàn trộn" dùng chung cho lúc chơi (AudioContext) và lúc xuất video (OfflineAudioContext), nên video nghe y như khi chơi.
 const kho = {}, buN = {}; let C, tin, sanSang, song; export const chinh = { nhac: .6, tieng: .9, noi: 1 };
 try { Object.assign(chinh, JSON.parse(localStorage.getItem('am_luong') || '{}')); } catch { }
@@ -21,8 +21,8 @@ function banTron(X, luong) {
       for (const k in ds) { if (chay[k]) { this.to(k, ds[k], t); continue; } if (!kho[k]) continue; const n = X.createBufferSource(), g = X.createGain(), L = tin[k]?.lap; n.buffer = kho[k]; if (L) { n.loop = true; n.loopStart = .15; n.loopEnd = .15 + L; } g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(ds[k], t, .12); n.connect(g).connect(k.startsWith('s_') ? gT : gN); n.start(t + .05, L ? .25 : 0); chay[k] = { n, g, v: ds[k] }; }
     },
     to(k, v, t) { const d = chay[k]; if (d && Math.abs(d.v - v) > .008) { d.v = v; d.g.gain.setTargetAtTime(v, t, .35); } },
-    // giọng lắp bắp: Khô Lâu lách cách cao và nhanh, bác Ba Tô ồm ồm chậm
-    lap(ai, chu, at, giong) { const [tan, loai, b] = giong?.[ai] || (ai === 'bac' ? [105, 'sawtooth', .125] : [560, 'triangle', .088]), n = Math.min(16, chu.split(' ').length * 1.6 | 0), bac = loai !== 'triangle'; for (let i = 0; i < n; i++) { const t = at + .05 + i * b, o = X.createOscillator(), f = X.createBiquadFilter(), g = X.createGain(), h = (chu.charCodeAt(i * 2 % chu.length) % 7) / 7, c = /[?!]$/.test(chu) ? i / n * .25 : -i / n * .12, p = tan * (1 + h * .35 + c); o.type = loai; o.frequency.setValueAtTime(p * 1.12, t); o.frequency.exponentialRampToValueAtTime(p, t + b * .7); f.type = bac ? 'bandpass' : 'lowpass'; f.Q.value = bac ? 2.2 : 1; f.frequency.setValueAtTime(bac ? 300 + tan + h * 700 : 2600, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(bac ? .5 : tan < 300 ? .34 : .2, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + b * .92); o.connect(f).connect(g).connect(gT); o.start(t); o.stop(t + b); } },
+    // giọng lắp bắp, chỉ dùng khi chưa tải được giọng thật
+    lap(ai, chu, at, giong) { const [tan, loai, b] = giong?.[ai] || [500, 'triangle', .09], n = Math.min(16, chu.split(' ').length * 1.6 | 0), bac = loai !== 'triangle'; for (let i = 0; i < n; i++) { const t = at + .05 + i * b, o = X.createOscillator(), f = X.createBiquadFilter(), g = X.createGain(), h = (chu.charCodeAt(i * 2 % chu.length) % 7) / 7, c = /[?!]$/.test(chu) ? i / n * .25 : -i / n * .12, p = tan * (1 + h * .35 + c); o.type = loai; o.frequency.setValueAtTime(p * 1.12, t); o.frequency.exponentialRampToValueAtTime(p, t + b * .7); f.type = bac ? 'bandpass' : 'lowpass'; f.Q.value = bac ? 2.2 : 1; f.frequency.setValueAtTime(bac ? 300 + tan + h * 700 : 2600, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(bac ? .5 : tan < 300 ? .34 : .2, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + b * .92); o.connect(f).connect(g).connect(gT); o.start(t); o.stop(t + b); } },
   };
 }
 // gọi trong lần chạm đầu tiên vì trình duyệt không cho tự phát tiếng
@@ -37,16 +37,11 @@ export async function nhac(ds) { if (!C) return; const l = ++lan; if (Object.key
 export const to = (k, v) => { if (C) song.to(k, v, C.currentTime); }, lap = (ai, chu, at, giong) => { if (C) song.lap(ai, chu, C.currentTime, giong); };
 export const noi = (so, n) => !!C && (chinh.noi === 0 || song.noi(so, n, C.currentTime)), imNoi = () => { if (C) song.imNoi(C.currentTime); };
 export const im = (o) => { if (C) o ? C.suspend() : C.resume(); };
-const TO = { s_sai: .7, s_dung: .7, s_tim: .42, s_nuot: .6, s_dien_thoai: .7, s_giat_minh: .85 }; // tiếng nào to quá thì hạ ở đây
+const TO = { s_san1: .7, s_san2: .7, s_san3: .7, s_tho: .8, s_lanh: .8, s_vai: .7, s_goi: .8 }, HU = { s_hu: .2, s_gao: .25, s_chom: .4 }; // TO: tiếng nào to quá thì hạ ở đây. HU: khi người chơi tắt hù doạ
 // Đổi việc xảy ra trong màn thành tiếng. B là bàn trộn (hoặc chính module này lúc chơi), at là giây (chỉ cần khi xuất video)
 export function nghe(s, B, at) {
-  const nn = s.nhacNen || 'nhac_man', to = s.toNhac ?? .9, n = s.nong ?? s.nguy;
-  for (const e of s.ra.splice(0)) {
-    if (e.sfx) B.tieng(e.sfx, TO[e.sfx] ?? 1, at); if (e.im) B.imNoi(at); if (e.noi && e.noi[1][0] !== '(' && !B.noi(s.so, e.noi, at)) B.lap(...e.noi, at, s.giong);
-    if ('am' in e) { if (e.am === 'radio_karaoke') { s.imNhac = s.t + 3.7; B.to(nn, .05, at); B.to('nhac_nong', 0, at); B.tieng(e.am, .9, at); } else B.nhac(e.am === 'radio_ru' ? { radio_ru: 1, s_soi: .04 } : e.am ? { [e.am]: .55 } : {}, at); }
-  }
-  if (s.ket === 'thua' && !s.amKet) { s.amKet = 1; if (!s.nhacNen) B.nhac({ nhac_nong: .5 }, at); }
-  if (!s.ket && !(s.t < s.imNhac)) { B.to(nn, to, at); if (!s.nhacNen) B.to('s_soi', .05 + n / 100 * .13, at); B.to('nhac_nong', Math.max(0, (n - 45) / 55) * (s.nhacNen ? .55 : .8) + (s.viec?.k.startsWith('soi') ? .4 : 0), at); }
+  for (const e of s.ra.splice(0)) { if (e.sfx) B.tieng(e.sfx, (TO[e.sfx] ?? 1) * (CAI.nhe ? HU[e.sfx] ?? 1 : 1), at); if (e.im) B.imNoi(at); if (e.noi && !B.noi(s.so, e.noi, at)) B.lap(...e.noi.slice(0, 2), at, s.giong); }
+  const a = s.D.am(s); for (const k of s.D.nenAm) B.to(k, a[k] || 0, at);
 }
 // chạy lại cả màn thật nhanh, không hình, để trộn tiếng cho video
 export async function tronVideo(tc, dai, F, nen) {

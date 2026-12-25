@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>Trốn đi Khô Lâu</title>
-<meta name="claude:search" content="Game giải đố kéo thả dọc 9:16 bằng tiếng Việt. Người chơi kéo đồ vật trong bếp để giúp một bé xương trốn ông đầu bếp, có nhạc, hai cái kết, trang chủ và trang chọn màn. Kiểu hoạt hình truyện tranh ban đêm.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182631">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='12' fill='%23f3ead3'/%3E%3Ccircle cx='11' cy='15' r='4' fill='%23182631'/%3E%3Ccircle cx='21' cy='15' r='4' fill='%23182631'/%3E%3Cpath d='M4 25h24v5H4z' fill='%23d9372c'/%3E%3C/svg%3E">
+<html lang="vi"><head><meta charset="utf-8"><title>Trong Tủ Có Người</title>
+<meta name="description" content="Game giải đố kinh dị kéo thả. Nửa đêm, mưa lớn, em trai thì thầm: Chị ơi, trong tủ có người.">
+<meta property="og:title" content="Trong Tủ Có Người"><meta property="og:description" content="Suỵt! Bà không có mắt. Bà chỉ nghe thôi."><meta property="og:type" content="website"><meta property="og:url" content="https://game-kho-lau.vocabbattle.workers.dev/"><meta property="og:image" content="https://game-kho-lau.vocabbattle.workers.dev/hinh/chia-se.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07080c">
+<link rel="icon" href="hinh/bieu-tuong.png"><link rel="apple-touch-icon" href="hinh/bieu-tuong.png">
 <link rel="stylesheet" href="giao-dien.css"></head><body>
 <main id="khung">
 <canvas id="c" width="1080" height="1920" aria-label="Màn chơi"></canvas>
@@ -10,8 +11,9 @@
 <div id="nap" role="status" aria-label="Đang tải"><i></i></div>
 <p id="loi" role="alert" hidden>Không tải được màn này. Kiểm tra mạng rồi thử lại nhé.</p>
 <section id="chu" class="trang" hidden>
-<h1><span>Trốn đi</span> Khô Lâu</h1>
-<nav><button class="to" id="bchoi">Chơi</button><button data-di="chon">Chọn màn</button></nav>
+<h1><span>Trong Tủ</span> Có Người</h1>
+<div id="duoi"><nav><button class="to" id="bchoi">Chơi</button><button data-di="chon">Chọn màn</button></nav>
+<p>Đeo tai nghe và tắt đèn. Có hù doạ bất ngờ.</p></div>
 <button id="dev0" title="Chức năng này cho nhà phát triển, bạn không cần để tâm" aria-label="Dành cho nhà phát triển">dev</button>
 </section>
 
@@ -40,6 +42,7 @@
 <section id="nghi" class="trang mo" hidden><div class="giay">
 <h2 id="nt">Tạm dừng</h2>
 <label for="vn">Nhạc</label><input id="vn" type="range" min="0" max="1" step=".05"><label for="vt">Tiếng động</label><input id="vt" type="range" min="0" max="1" step=".05"><label for="vg">Giọng nói</label><input id="vg" type="range" min="0" max="1.4" step=".05">
+<label class="gat"><input id="nhe" type="checkbox"><span>Tắt hù doạ bất ngờ</span></label>
 <button class="to" id="tiep">Chơi tiếp</button><div class="hai" id="nh"><button id="lai">Chơi lại</button><button data-di="chu">Trang chủ</button></div>
 </div></section>
 <section id="dmk" class="trang mo" hidden><form class="giay" id="dmkf">
