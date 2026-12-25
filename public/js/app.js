@@ -17,6 +17,8 @@ function veChon() {
   const kets = MAN.reduce((a, m) => a + Object.keys(LUU[m.so].ket).length, 0), n = MAN.filter((m) => LUU[m.so].ket.thang).length, giua = n > 0 && n < MAN.length; $('tongket').textContent = `Đã thắng ${n} trong ${MAN.length} màn, xem ${kets} trong ${MAN.length * 2} cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'dev'; $('dev0').className = dev ? 'bat' : '';
   $('bchoi').textContent = giua ? `Chơi màn ${choiTiep()}` : 'Chơi'; $('bchoi').classList.toggle('dai', giua);
 }
+// mỗi màn nặng cả trăm MB lúc giải nén ảnh, nên chỉ giữ hình của màn đang chơi để điện thoại không bị đầy bộ nhớ
+function nhaHinh(...giu) { for (const n of [...daNap]) if (!giu.includes(n)) { cua(n).V.dungHinh({}); daNap.delete(n); } }
 async function nap(m) { const g = A.napNoi(m.so), cho = Promise.race([g, new Promise((r) => setTimeout(r, 3500))]); const ok = await napHinhVe(m); if (ok) await cho; return ok; }
 async function napHinhVe(m) { if (daNap.has(m.so)) return true; tien(0); $('nap').hidden = false; try { m.V.dungHinh(await napHinhMan(m, tien)); daNap.add(m.so); return true; } catch { $('loi').hidden = false; setTimeout(() => { $('loi').hidden = true; }, 4000); return false; } finally { $('nap').hidden = true; } }
 let tBia = 0;
@@ -24,7 +26,7 @@ function hien(t) { trang = t; dung = false; tu = null; giu = chon = null; for (c
 let luot = 0;
 function di(t) { luot++; A.imNoi(); A.tieng('s_nut'); veChon(); if (t === 'chon') xemSo(); hien(t); A.nhac({ nhac_bia: .8 }); }
 async function choi(so, cach) {
-  const l = ++luot, m = cua(so); if (!moKhoa(so)) return; A.tieng('s_nut'); if (!await nap(m) || l !== luot) return; man = m; hien('choi'); if (cach) { tu = T.tuChoi(man, cach); s = tu.s; $('choi').hidden = true; } else { s = man.M.moi(); man.M.batDau(s, 'mo'); if (!dev) dem('choi', m.D.dem); } A.nhac(man.nhac);
+  const l = ++luot, m = cua(so); if (!moKhoa(so)) return; A.tieng('s_nut'); if (!await nap(m) || l !== luot) return; man = m; nhaHinh(so); hien('choi'); if (cach) { tu = T.tuChoi(man, cach); s = tu.s; $('choi').hidden = true; } else { s = man.M.moi(); man.M.batDau(s, 'mo'); if (!dev) dem('choi', m.D.dem); } A.nhac(man.nhac);
 }
 function ket() {
   const { D, so } = man, w = s.ket === 'thang', luu = LUU[so], n = w ? Math.max(1, s.tim) : 0, tuDong = !!tu; tu = null; if (!tuDong) { luu.ket[s.ket] = 1; luu.sao = Math.max(luu.sao, n); ghi(so, luu); if (!dev) dem(s.ket, D.dem); } trang = 'ket'; $('ket').hidden = false; $('choi').hidden = true; veChon();
@@ -57,7 +59,7 @@ $('mdev').onclick = () => { if (dev) return datDev(false); $('mk').value = ''; $
 $('dmkf').onsubmit = async (e) => { e.preventDefault(); const mk = $('mk').value; if (await bam(mk) === MA) { await vaoDev(mk); bang(); datDev(true); if (trang !== 'chon') di('chon'); A.tieng('s_dung'); } else { $('mkl').textContent = 'Sai mật khẩu.'; A.tieng('s_sai', .7); } $('mk').value = ''; };
 const cach = () => mq.cach[+document.querySelector('[name=cach]:checked').value], nghiQuay = (o) => { $('tien').hidden = $('qxem').hidden = !o; $('bquay').hidden = $('bxem').hidden = $('cach').hidden = !!o; $('bdong').textContent = o ? 'Dừng quay' : 'Đóng'; };
 async function moQuay(so) {
-  if (trang === 'choi') tam(1), $('nghi').hidden = true; mq = cua(so); if (!await nap(mq)) return; $('qten').textContent = `Quay màn ${so}`; $('cach').innerHTML = mq.cach.map((k, i) => `<label><input type="radio" name="cach" value="${i}"${i ? '' : ' checked'}><span>${k.ten}<small>${Math.round(T.daiCach(mq, k))} giây</small></span></label>`).join(''); $('tai').hidden = true; $('qtin').textContent = 'Màn sẽ tự chơi từ đầu tới cuối.'; nghiQuay(0); bang('dquay');
+  if (trang === 'choi') tam(1), $('nghi').hidden = true; mq = cua(so); if (!await nap(mq)) return; if (trang === 'chon') { man = mq; s = null; nhaHinh(so); } $('qten').textContent = `Quay màn ${so}`; $('cach').innerHTML = mq.cach.map((k, i) => `<label><input type="radio" name="cach" value="${i}"${i ? '' : ' checked'}><span>${k.ten}<small>${Math.round(T.daiCach(mq, k))} giây</small></span></label>`).join(''); $('tai').hidden = true; $('qtin').textContent = 'Màn sẽ tự chơi từ đầu tới cuối.'; nghiQuay(0); bang('dquay');
 }
 $('bxem').onclick = () => { bang(); choi(mq.so, cach()); }; $('bdong').onclick = () => { if (dangQuay) { dangQuay = 0; return; } bang(); if (trang === 'choi') { dung = true; $('nghi').hidden = false; } };
 $('bquay').onclick = async () => {

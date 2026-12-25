@@ -32,7 +32,7 @@ export const m1 = taoMan({
     cuaso: { x: 840, y: 540, k: 1, cham: 1, r: 250 },
     gau: { s: 'c7', x: 118, y: 352, k: .4 }, bi: { s: 'c8', x: 292, y: 354, k: .41 }, hop: { s: 'c3', x: 462, y: 358, k: .43 },
     goi: { s: 'c1', x: 860, y: 965, k: .52 },
-    den: { s: 'c5', x: 146, y: 1800, k: .52 }, dt: { s: 'c6', x: 402, y: 1796, k: .46 }, du: { s: 'c4', x: 664, y: 1792, k: .5 }, vo: { s: 'c2', x: 930, y: 1794, k: .5 },
+    den: { s: 'c5', x: 146, y: 1800, k: .52 }, dt: { s: 'c6', x: 402, y: 1796, k: .46 }, du: { s: 'c4', x: 664, y: 1792, k: .5, ro: 1 }, vo: { s: 'c2', x: 930, y: 1794, k: .5 },
   },
   buoc: [
     { k: 'goi', den: 'dh', viec: 'goi', dung: 1, goi: 'Đồng hồ sắp reo kìa! Bịt nó lại!' },

@@ -19,7 +19,7 @@ export const m2 = taoMan({
   ranh: [['bin', 'Chị sợ em hả?'], ['vy', 'Cười lên. Cười tự nhiên lên.'], ['bin', 'Sao tay chị run vậy?']],
   viec: {
     mo: { dai: 10, moc: [[0, { toi: [1, .01], cam: [590, 1330, 1.7, .01] }], [.3, { toi: [0, 1.6] }], [1.6, { noi: ['bin', 'Chơi trốn tìm đi chị. Em tìm được thì chị ở với em luôn nha.'] }], [3, { cam: [590, 1360, 2, 3] }], [5.6, { cho: 1, cam: [850, 1260, 1.6, .7] }], [6, { noi: ['vy', 'Cười lên. Đừng để nó biết mình đã biết.'] }], [9, { cho: 1, cam: VE }]] },
-    sua: { dai: 6.4, moc: [[0, { v: { bin: { s: 'b1' } }, sfx: 's_uc', cam: [600, 1400, 1.6, .6] }], [1.6, { co: 'vung', sfx: 's_nho' }], [2.6, { v: { bin: { s: 'b0' } }, noi: ['bin', 'Ngon ghê.'] }], [3.8, { cam: [850, 1280, 1.5, .5], noi: ['vy', 'Ờ... uống giỏi quá ha.'] }], [5.6, { cho: 1, cam: VE, nguy: -14 }]] },
+    sua: { dai: 7.4, moc: [[0, { v: { bin: { s: 'b1' } }, sfx: 's_uc', cam: [600, 1400, 1.6, .6] }], [1.3, { sfx: 's_uc' }], [2.6, { v: { bin: { s: 'b0' } }, co: 'ly', noi: ['bin', 'Ngon ghê.'] }], [3.5, { cho: 1, cam: [745, 1500, 2.4, .7], sfx: 's_lanh' }], [5, { cam: [850, 1280, 1.5, .5], noi: ['vy', 'Ờ... uống giỏi quá ha.'] }], [6.8, { cho: 1, cam: VE, nguy: -14 }]] },
     khan: { dai: 5.4, moc: [[0, { v: { bin: { s: 'b2' } }, sfx: 's_vai', cam: [600, 1400, 1.5, .6] }], [1, { noi: ['bin', 'Một... hai... ba...'] }], [2.4, { cam: [850, 1300, 1.3, .8], v: { vy: { s: 'V2' } } }], [4.4, { cho: 1, cam: VE, nguy: -18 }]] },
     ao: {
       dai: 12.4, moc: [[0, { sfx: 's_vai', cam: [300, 1000, 1.5, .6] }], [1, { v: { bin: { x: 372, y: 1330, k: .54, trong: 1.6 } }, sfx: 's_san1' }], [2.8, { noi: ['bin', 'Bắt được chị rồi!'], cam: [340, 1050, 1.9, .7] }], [4.4, { cho: 1, sfx: 's_tim1' }], [5.8, { noi: ['bin', 'Chị này... không có tim.'] }],
@@ -41,7 +41,7 @@ export const m2 = taoMan({
     [1.5, (g, s, A) => { if (!s.co.mo_cua) return; g.drawImage(A.b5, 340, 448, 428, 752); if (s.co.rut) { g.fillStyle = '#07080c'; g.fillRect(470, 545, 250, 610); } }],
     [2, (g, s, A, api) => { if (s.co.ao && !s.ket) api.vat(g, A.c2, 296, 985, .38, -.16); }],
     [2.1, (g, s, A) => { if (!s.co.tv) return; const f = .8 + .2 * S(s.t * 37); g.save(); g.beginPath(); g.roundRect(797, 772, 178, 165, 18); g.clip(); g.fillStyle = `rgba(120,170,190,${.7 * f})`; g.fillRect(790, 760, 200, 190); g.globalAlpha = .75; const im = A.V0; g.drawImage(im, 850, 790, 72, 72 * im.height / im.width); g.globalAlpha = .25; g.fillStyle = '#e8ffff'; for (let i = 0; i < 9; i++) g.fillRect(790, 770 + (i * 20 + s.t * 60) % 180, 200, 5); g.restore(); }],
-    [5.5, (g, s) => { if (!s.co.vung) return; const p = Math.min(1, (luc(s, 'sua') < 0 ? 9 : luc(s, 'sua') - 1.6) / 2); g.fillStyle = 'rgba(240,238,225,.92)'; g.beginPath(); g.ellipse(600, 1606, 130 * p, 26 * p, 0, 0, 7); g.ellipse(690, 1622, 60 * p, 14 * p, 0, 0, 7); g.fill(); }],
+    [6.5, (g, s, A) => { if (!s.co.ly) return; /* uống ừng ực mà ly vẫn đầy nguyên */ const im = A.c0, h = 138, w = h * im.width / im.height; g.fillStyle = 'rgba(4,4,10,.45)'; g.beginPath(); g.ellipse(750, 1612, 48, 12, 0, 0, 7); g.fill(); g.drawImage(im, 750 - w / 2, 1614 - h, w, h); }],
     [5.6, (g, s, A, api) => { if (s.co.ao_xep) api.vat(g, A.c5, 560, 1560, .62, .3); }],
     [98, (g, s) => { if (s.co.khan_do) { g.fillStyle = '#4a0d10'; g.fillRect(0, 0, 1080, 1920); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 30; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(i * 160 - 60, 0); g.quadraticCurveTo(i * 150 + 60 + 20 * S(s.t + i), 960, i * 170 - 80, 1920); g.stroke(); } } }, 1],
   ],

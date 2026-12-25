@@ -17,8 +17,8 @@ with P() as p:
             if g.evaluate("()=>!THU.s.viec||!!THU.s.ket"): return
             tua(.4)
     def vao(so): g.wait_for_function(f"()=>THU.man.so==={so}&&THU.s&&!THU.s.xong&&!document.getElementById('choi').hidden", timeout=20000)
-    g.click('#bchoi'); vao(1)
-    for so in range(1, n + 1):
+    tu = int(os.environ.get('TU', 1)); g.evaluate("""t=>{for(let i=1;i<t;i++)localStorage.setItem('tu_'+i,JSON.stringify({sao:2,ket:{thang:1}}))}""", tu); g.close(); g = mo(); g.click('#bchoi'); vao(tu)  # TU=5: bắt đầu từ màn 5
+    for so in range(int(os.environ.get('TU', 1)), n + 1):
         ranh(); buoc = g.evaluate("()=>THU.man.cach[1].ds"); goi = g.evaluate("()=>THU.man.M.goiY(THU.s)[0]"); assert goi == buoc[0][0], (so, goi, buoc[0])
         for i, (k, d) in enumerate(buoc):
             ranh(); assert g.evaluate("()=>!THU.s.ket"), (so, k, 'thua sớm'); r = g.locator('#c').bounding_box(); f = r['width'] / 1080; a, c2, cham = g.evaluate("([k,d])=>{const m=THU.man.M.MON[k];return[[m.x,m.y],d?THU.man.M.tam(THU.s,d):null,!!m.cham]}", [k, d]); X = lambda q: (r['x'] + q[0] * f, r['y'] + q[1] * f)

@@ -23,8 +23,12 @@ def ghep(d, *m):
     x = np.zeros(int(d * SR))
     for s, y, g in m: dat(x, s, y, g)
     return x
-def ghi(ten, x, dinh=.8, kbps=72, lap=0):
-    x = np.asarray(x, float); x = x / (np.abs(x).max() + 1e-9) * dinh
+HP = butter(4, 88, 'high', fs=SR, output='sos')
+def gioihan(y, tran):  # chặn đỉnh êm, không bẻ sóng nên không rè
+    from scipy.ndimage import maximum_filter1d, gaussian_filter1d
+    e = maximum_filter1d(np.abs(y), int(.008 * SR)); return y * gaussian_filter1d(np.minimum(1, tran / np.maximum(e, 1e-6)), .003 * SR)
+def ghi(ten, x, dinh=.8, kbps=72, lap=0):  # tiếng nào cũng bỏ phần dưới 88 Hz: loa điện thoại không phát được, cố phát là rè
+    x = np.asarray(x, float); x = sosfilt(HP, np.r_[x, x])[len(x):] if lap else sosfilt(HP, x); x = x / (np.abs(x).max() + 1e-9) * min(dinh, .88)
     if lap: k = int(.25 * SR); x = np.r_[x[-k:], x, x[:k]]
     else: m = min(1200, len(x) // 4); x = x.copy(); x[-m:] *= np.linspace(1, 0, m)
     w = wave.open('/tmp/z.wav', 'wb'); w.setparams((1, 2, SR, 0, 'NONE', '')); w.writeframes((x * 32767).astype('<i2').tobytes()); w.close()
@@ -35,17 +39,17 @@ for f in os.listdir(O):
     if f.endswith('.mp3'): os.remove(f'{O}/{f}')
 
 # ---- nhịp tim
-def bup(f0, d=.22): t = T(d); return quet(f0 + 55 * np.exp(-t * 45)) * np.exp(-t * 17) * np.minimum(1, t * 300)
-def tim(x, s, g=1.): dat(x, s, bup(46), g); dat(x, s + .24, bup(56, .18), g * .62)
-def vongtim(n, b): x = np.zeros(int(n * b * SR)); [tim(x, i * b + .02) for i in range(n)]; return np.tanh(x * 2.2)
-ghi('tim_cham', vongtim(4, 1.05), .95, 64, 4.2); ghi('tim_nhanh', vongtim(6, .56), .95, 64, 6 * .56)
-x = np.zeros(int(3 * SR)); tim(x, .05); ghi('s_tim1', vang(np.tanh(x * 2.5), 2.2, .5)[:3 * SR], .98)
+def bup(f0, d=.24): t = T(d); f = f0 + 50 * np.exp(-t * 40); return (quet(f) + .4 * quet(2 * f) + .12 * quet(3 * f)) * np.exp(-t * 19) * np.minimum(1, t * 160) * np.minimum(1, (d - t) * 40)
+def tim(x, s, g=1.): dat(x, s, bup(98), g); dat(x, s + .24, bup(118, .2), g * .6)
+def vongtim(n, b): x = np.zeros(int(n * b * SR)); [tim(x, i * b + .02) for i in range(n)]; return x
+ghi('tim_cham', vongtim(4, 1.05), .8, 64, 4.2); ghi('tim_nhanh', vongtim(6, .56), .8, 64, 6 * .56)
+x = np.zeros(int(3 * SR)); tim(x, .05); ghi('s_tim1', vang(x, 2.2, .4)[:3 * SR], .9)
 # ---- nền u ám: hai nốt trầm lệch nhau, thỉnh thoảng một nốt hộp nhạc lạc giọng ở xa
 def u(m, d, r=.07, p=0): t = T(d); f = hz(m); return sum(np.sin(2 * np.pi * f * q * t + p + q * 3) / a for q, a in ((1, 1), (1.004, 1.2), (2.003, 3.2), (3.01, 6))) * (.7 + .3 * np.sin(2 * np.pi * r * t + p))
 def hop(m, d=2.6, lech=1.): t = T(d); f = hz(m) * lech; return (np.sin(2 * np.pi * f * t) + .32 * np.sin(2 * np.pi * f * 2.01 * t) + .18 * np.sin(2 * np.pi * f * 5.42 * t) * np.exp(-t * 10)) * np.exp(-t * 2.4) * np.minimum(1, t * 900)
 L = 32.; x = np.zeros(int((L + 5) * SR)); t = T(L); w = lambda c: np.sin(2 * np.pi * c / L * t)  # mọi dao động chẵn vòng
 def deu(m, c, a): k = round(hz(m) * L) / L; return np.sin(2 * np.pi * k * t + a) * (.65 + .35 * w(c))
-nen = deu(33, 2, 0) + .9 * deu(33.06, 3, 1) + .55 * deu(40, 3, 2) + .4 * deu(39.02, 5, .5) * (.5 + .5 * w(1)) + .2 * deu(45.03, 4, 1.2); gio = loc(on(L + 1), 260, 720)[:len(t)] * (.5 + .5 * w(4)) * .8; k = int(.5 * SR); gio[:k] = gio[:k] * np.linspace(0, 1, k); gio[-k:] *= np.linspace(1, 0, k)
+nen = .8 * deu(45, 2, 0) + .7 * deu(45.07, 3, 1) + .55 * deu(52, 3, 2) + .45 * deu(51.02, 5, .5) * (.5 + .5 * w(1)) + .22 * deu(57.04, 4, 1.2) + .12 * deu(64, 3, .4); gio = loc(on(L + 1), 260, 720)[:len(t)] * (.5 + .5 * w(4)) * .8; k = int(.5 * SR); gio[:k] = gio[:k] * np.linspace(0, 1, k); gio[-k:] *= np.linspace(1, 0, k)
 x[:len(t)] += nen * .3 + gio * .22; xa = np.zeros_like(x)
 for s, m, q in ((3, 76, 1), (3.7, 75, .985), (11.5, 72, 1.01), (17.2, 76, .99), (18.1, 71, 1), (26, 68, 1.015), (26.6, 75, .98)): dat(xa, s, hop(m, 3, q), .16)
 for s in (8.2, 22.7): dat(xa, s, thap(lay('k_cua_ket_2', .5), 1500), .12)
@@ -83,7 +87,7 @@ ghi('s_sap', vang(ghep(1.6, (0, lay('k_cua_dong_1', .8), 1), (0, lay('k_dam_manh
 ghi('s_ram', vang(ghep(1.2, (0, lay('k_dam_manh_1', .62), 1), (0, lay('k_boom_1'), .7), (.02, lay('k_cua_dong_2', .7), .6)), .8, .35), .95)
 ghi('s_chom', ghep(1.4, (0, lay('k_giat_manh_1'), .6), (.05, lay('w_boom_hit_strong'), 1)), .9)
 ghi('s_cong_tac', lay('k_cong_tac_1'), .8); ghi('s_chop', ghep(.8, (0, lay('k_giat_hinh_1'), .7), (.18, lay('k_giat_hinh_2'), .6), (.4, lay('k_giat_hinh_1', 1.2), .5)), .55)
-hu = ghep(2.4, (0, lay('x_scream_1'), 1), (0, lay('k_giat_minh_1'), .9), (0, lay('k_boom_1', .7), 1), (0, lay('k_tieng_het_5', .7), .6)); ghi('s_hu', np.tanh(hu * 1.5), .98, 96)
+hu = ghep(2.4, (0, lay('x_scream_1'), 1), (0, lay('k_giat_minh_1'), .9), (0, lay('k_boom_1', .7), 1), (0, lay('k_tieng_het_5', .7), .6)); ghi('s_hu', gioihan(hu, .75), .92, 96)
 ghi('s_tin', lay('w_notification_message_in_clear'), .8); ghi('s_rung', lay('w_phone_vibrate_table'), .8); ghi('s_xe', ghep(1, (0, lay('k_vai_1', .8), 1), (.12, lay('k_vai_3', .7), 1)), .8)
 bi = [lay(f'k_da_lan_{i}', 1.6) for i in (1, 2, 3)]; ghi('s_vo', ghep(1.6, (0, lay('s_kinh_vo'), 1), (0, lay('k_kinh_vo_2'), .8)), .95)
 x = np.zeros(int(3.2 * SR)); v = [cao(np.sin(2 * np.pi * f * T(.05)) * np.exp(-T(.05) * 90), 900) for f in (2300, 2900, 3500, 4100)]

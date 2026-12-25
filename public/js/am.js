@@ -8,7 +8,7 @@ export const napHet = () => sanSang ??= fetch('am/am.json').then((r) => r.json()
 const giongMan = {}, nhoNoi = {};
 export const napNoi = (so) => (nhoNoi[so] ??= fetch(`am/noi/m${so}.mp3`).then((r) => { if (!r.ok) throw Error(so); return r.arrayBuffer(); }).then((b) => (C || new OfflineAudioContext(1, 1, 48000)).decodeAudioData(b)).then((b) => (giongMan[so] = b)).catch(() => { delete nhoNoi[so]; return null; }));
 function banTron(X, luong) {
-  const nen = X.createDynamicsCompressor(), gN = X.createGain(), gT = X.createGain(), gV = X.createGain(), ha = X.createGain(), chay = {}; let dang = null; nen.connect(X.destination); gN.gain.value = luong.nhac; gT.gain.value = luong.tieng; gV.gain.value = luong.noi ?? 1; gV.connect(nen); gN.connect(ha).connect(nen); gT.connect(nen);
+  const nen = X.createDynamicsCompressor(), locTram = X.createBiquadFilter(), ra = X.createGain(), gN = X.createGain(), gT = X.createGain(), gV = X.createGain(), ha = X.createGain(), chay = {}; let dang = null; /* loa điện thoại không phát nổi tiếng quá trầm, cố phát thì bị rè, nên lọc bỏ. Bộ nén chỉ giữ đỉnh, rồi hạ xuống để không chạm trần. */ locTram.type = 'highpass'; locTram.frequency.value = 85; nen.threshold.value = -16; nen.knee.value = 12; nen.ratio.value = 6; nen.attack.value = .003; nen.release.value = .22; ra.gain.value = .82; nen.connect(locTram).connect(ra).connect(X.destination); gN.gain.value = luong.nhac; gT.gain.value = luong.tieng; gV.gain.value = luong.noi ?? 1; gV.connect(nen); gN.connect(ha).connect(nen); gT.connect(nen);
   return {
     gN, gT, gV,
     // nói một câu, nhạc nhỏ xuống trong lúc nói. Trả về false nếu màn này chưa tải được giọng
@@ -27,7 +27,7 @@ function banTron(X, luong) {
 }
 // gọi trong lần chạm đầu tiên vì trình duyệt không cho tự phát tiếng
 export function mo() {
-  if (C) { if (C.state !== 'running') C.resume(); return; } C = new (window.AudioContext || window.webkitAudioContext)(); song = banTron(C, chinh); C.resume(); napHet();
+  if (C) { if (C.state !== 'running') C.resume(); return; } C = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); /* bộ đệm dài hơn, máy yếu không bị lụp bụp */ song = banTron(C, chinh); C.resume(); napHet();
   document.addEventListener('visibilitychange', () => document.hidden ? C.suspend() : C.resume());
 }
 export function dat(k, v) { chinh[k] = v; try { localStorage.setItem('am_luong', JSON.stringify(chinh)); } catch { } if (C) ({ nhac: song.gN, tieng: song.gT, noi: song.gV })[k].gain.setTargetAtTime(v, C.currentTime, .05); }
