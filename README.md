@@ -8,6 +8,7 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `public/js/bia.js` | Bìa động ở trang chủ (mưa, sấm chớp) |
 | `public/js/cac-man.js` | Danh sách màn đang chơi được (`MAN`) và màn sắp ra (`SAU`) |
 | `public/js/may.js` | Bộ máy chung. Mỗi màn chỉ là dữ liệu, ý nghĩa từng mục ghi ở đầu file |
+| `public/js/do-nghe.js` | Đồ nghề dùng chung: cú hù, luồng đèn, mưa, khói |
 | `public/js/man<số>.js` | Dữ liệu từng màn: vị trí, lời thoại, bước đúng, bẫy, hù doạ, ánh sáng, hai kết |
 | `public/js/tu-choi.js` | Tự chơi và xuất video MP4 (chế độ dev) |
 | `public/js/am.js` | Nhạc, tiếng động, giọng nói |

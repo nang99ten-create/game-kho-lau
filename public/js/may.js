@@ -9,7 +9,20 @@
 import { ghiCau } from './noi.js';
 export const W = 1080, H = 1920; export const CAI = { nhe: false }; // nhe: người chơi tắt hù doạ
 const S = Math.sin, PI = Math.PI, MUC = '#14100f', kep = (v, a, b) => Math.min(b, Math.max(a, v)), em = (p) => { p = kep(p, 0, 1); return p * p * (3 - 2 * p); };
-export function taoMan(D) {
+const NEN = [168, 172, 190]; // hình nền màn 2 trở đi đã được làm sáng sẵn đúng bằng số này, nhân bóng đêm vào là về như tranh gốc
+const MAU = {
+  chinh: 'vy', nenAm: ['nhac_tu', 'nhac_cang', 'tim_cham', 'tim_nhanh', 'ru'], tiengNen: {}, gan: {}, lop: [],
+  // đêm: sáng = đốm sáng cố định, nhân vật có 'sang' thì được rọi thêm
+  den(s, api) {
+    if (s.co.sang) return null; const d = [...(s.nen ? [] : this.sang || [])]; for (const id in s.vai) { const v = s.vai[id]; if (v.sang && v.mo > .5) { const l = api.lay(s, id); d.push([l.x, l.y - api.cao(l) * .62, v.sang === 1 ? 400 : v.sang, 74, 68, 60]); } } return { nen: s.co.toi_den ? [70, 74, 92] : NEN, d };
+  },
+  am(s) {
+    const c = s.co, n = s.nguyVe, im = c.im || s.ket, o = { nhac_tu: im ? 0 : c.ru ? .35 : .8, nhac_cang: im ? 0 : Math.max(0, (n - 45) / 55) * .8, tim_cham: c.im && !s.ket ? .8 : im ? 0 : n < 55 ? .1 + n / 55 * .25 : 0, tim_nhanh: !im && n >= 55 ? .35 + (n - 55) / 45 * .6 : c.tim_to ? .9 : 0, ru: c.ru && !c.im ? .8 : 0 };
+    for (const k in this.tiengNen) o[k] = c.tat ? 0 : (c['to_' + k] || this.tiengNen[k]) * (c.im ? .15 : 1); return o;
+  },
+};
+export function taoMan(D0) {
+  const D = { ...MAU, ...D0 }; D.nenAm = [...new Set([...D.nenAm, ...Object.keys(D.tiengNen)])]; D.dem ??= 20 + D.so;
   const MON = D.mon, VIEC = D.viec, SO = ['x', 'y', 'k', 'mo', 'xoay']; let A = {}, LM, lg;
   // ---------- luật ----------
   function moi() {
@@ -20,7 +33,7 @@ export function taoMan(D) {
   const cau = (s, n) => ghiCau(s, D.so, n, 1.5 + n[1].length * .055);
   const gt = (s, v, q) => { const w = v.tw[q]; return w ? w[0] + (w[1] - w[0]) * em((s.t - w[2]) / w[3]) : v[q]; };
   // nhân vật đang ở đâu lúc này (theo là vị trí ăn theo thanh nguy hiểm)
-  function lay(s, id) { const v = s.vai[id], o = { ...v }; for (const q of SO) o[q] = gt(s, v, q); if (D.theo?.[id] && !v.tu) { const d = D.theo[id](s.nguyVe, s), q = v.ve0 && s.t - v.veT < .8 ? em((s.t - v.veT) / .8) : 1; Object.assign(o, d); if (q < 1) for (const p of ['x', 'y', 'k']) o[p] = v.ve0[p] + (d[p] - v.ve0[p]) * q; } return o; }
+  function lay(s, id) { const v = s.vai[id], o = { ...v }; for (const q of SO) o[q] = gt(s, v, q); if (D.theo?.[id] && !v.tu) { const d = D.theo[id](s.nguyVe, s), q = v.ve0 && s.t - v.veT < .8 ? em((s.t - v.veT) / .8) : 1; Object.assign(o, d); if (q < 1) for (const p of ['x', 'y', 'k']) o[p] = v.ve0[p] + (d[p] - v.ve0[p]) * q; } const n = D.gan?.[id]; if (n && !s.ket && !v.yen) { const p = s.nguyVe / 100; o.x += n[0] * p; o.y += n[1] * p; o.k *= 1 + (n[2] || 0) * p; } return o; }
   function doi(s, id, e) {
     const v = s.vai[id], { trong = .35, ...r } = e, nay = lay(s, id); if (D.theo?.[id] && !v.tu && ['x', 'y', 's', 'lat', 'k'].some((q) => q in r)) { Object.assign(v, { x: nay.x, y: nay.y, k: nay.k, s: nay.s, lat: nay.lat, z: nay.z, mo: nay.mo, xoay: nay.xoay, tu: 1, tw: {} }); }
     for (const q in r) if (SO.includes(q)) { v.tw[q] = [nay[q], r[q], s.t, Math.max(.001, trong)]; v[q] = r[q]; } else { if (q === 's' && v.s !== r.s) v.td = s.t; v[q] = r[q]; }
@@ -33,10 +46,10 @@ export function taoMan(D) {
   }
   const trong = (s, z, x, y) => { const h = hop(s, z); return !!h && x > h[0] - 12 && x < h[0] + h[2] + 12 && y > h[1] - 12 && y < h[1] + h[3] + 12; };
   const tam = (s, z) => { const h = hop(s, z); return [h[0] + h[2] / 2, h[1] + h[3] * (z[0] === 'v' ? .42 : .5)]; };
-  const dich = (x, y, s, k) => D.buoc.find((b) => b.k === k && b.den && trong(s, b.den, x, y))?.den || Object.keys(D.nham || {}).map((q) => q.split('>')).find(([m, z]) => m === k && trong(s, z, x, y))?.[1] || null;
+  const dich = (x, y, s, k) => D.buoc.find((b) => (b.k === k || b.k === '*') && b.den && trong(s, b.den, x, y))?.den || Object.keys(D.nham || {}).map((q) => q.split('>')).find(([m, z]) => m === k && trong(s, z, x, y))?.[1] || null;
   function tha(s, k, x, y) {
-    if (s.viec || s.ket || !s.con[k]) return false; const z = MON[k].cham ? null : dich(x, y, s, k), b = D.buoc.find((q) => q.k === k && (MON[k].cham ? !q.den : q.den === z)); s.cho = 0;
-    if (b) { if (b.can && !s.co[b.can]) { cau(s, typeof b.chua === 'function' ? b.chua(s) : b.chua); return false; } if (!b.dung) s.sai++; if (!b.giu) s.con[k] = false; batDau(s, b.viec); return true; }
+    if (s.viec || s.ket || !s.con[k]) return false; const z = MON[k].cham ? null : dich(x, y, s, k), b = D.buoc.find((q) => q.k === k && (MON[k].cham ? !q.den : q.den === z)) || z && D.buoc.find((q) => q.k === '*' && q.den === z); s.cho = 0;
+    if (b) { if (b.can && !s.co[b.can]) { cau(s, (typeof b.chua === 'function' ? b.chua(s) : b.chua) || [D.chinh, goiY(s)[1]]); return false; } if (!b.dung) s.sai++; if (!b.giu) s.con[k] = false; batDau(s, b.viec); return true; }
     const n = z && D.nham?.[`${k}>${z}`]; if (n) cau(s, n); return false;
   }
   const dung = D.buoc.filter((b) => b.dung), goiY = (s) => { const b = dung.find((q) => !s.co[q.viec]) || dung.at(-1); return [b.k, b.goi]; };
@@ -48,7 +61,7 @@ export function taoMan(D) {
       const d = VIEC[v.k]; let q = s.t - v.t0;
       while (v.i < d.moc.length && d.moc[v.i][0] <= q) {
         const e = d.moc[v.i][1]; if ((e.noi || e.cho) && s.t < s.noiXong) { q = d.moc[v.i][0]; v.t0 = s.t - q; break; } /* câu trước chưa nói xong thì cả cảnh đứng chờ */ v.i++; const ev = typeof e.v === 'function' ? e.v(s) : e.v; for (const id in ev || {}) doi(s, id, ev[id]);
-        if (e.nguy) s.nguy = kep(s.nguy + e.nguy, 0, 100); if (e.tim) s.tim += e.tim; if (e.rung) s.rung = e.rung; if (e.co) s.co[e.co] = true; if (e.hu) { s.hu = { a: e.hu, t0: s.t }; s.noi = null; } if ('canh' in e) s.canh = e.canh && { a: e.canh, t0: s.t }; if ('bien' in e) s.bien = e.bien && { chu: e.bien, t0: s.t }; if ('tin' in e) s.tin = e.tin && { a: e.tin, t0: s.t }; for (const k of e.them || []) s.con[k] = true; for (const k of e.bot || []) s.con[k] = false;
+        if (e.nguy) s.nguy = kep(s.nguy + e.nguy, 0, 100); if (e.tim) s.tim += e.tim; if (e.rung) s.rung = e.rung; for (const c of [].concat(e.co || [])) c[0] === '-' ? delete s.co[c.slice(1)] : s.co[c] = true; if ('nen' in e) s.nen = e.nen; if (e.an) for (const id in s.vai) if (!ev?.[id]) doi(s, id, { mo: 0, trong: .01 }); if (e.hu) { s.hu = { a: e.hu, t0: s.t }; s.noi = null; } if ('canh' in e) s.canh = e.canh && { a: e.canh, t0: s.t }; if ('bien' in e) s.bien = e.bien && { chu: e.bien, t0: s.t }; if ('tin' in e) s.tin = e.tin && { a: e.tin, t0: s.t }; for (const k of e.them || []) s.con[k] = true; for (const k of e.bot || []) s.con[k] = false;
         if (e.toi) s.toi = [toiNay(s), e.toi[0], s.t, e.toi[1]]; if (e.cam) { const c = camNay(s); s.cam = { tu: c, den: e.cam.slice(0, 3), t0: s.t, d: e.cam[3] ?? 1 }; } if (e.fx) for (const f of [].concat(e.fx)) s.fx[f] = s.t;
         if (e.im) { s.noi = null; s.noiXong = 0; s.ra.push({ im: 1 }); } if (e.noi) cau(s, e.noi); for (const f of [].concat(e.sfx || [])) s.ra.push({ sfx: f });
       }
@@ -83,7 +96,7 @@ export function taoMan(D) {
   // bóng đêm: vẽ màu nền và các đốm sáng vào một tấm nhỏ rồi nhân lên hình. Sấm chớp thì sáng bừng lên.
   const chop = (s) => { const q = s.t - (s.fx.set ?? -9); return q < 0 || q > .5 ? 0 : q < .07 ? 1 : Math.max(0, 1 - (q - .07) / .43) ** 2; };
   function dem(g, s) {
-    const d = D.den?.(s, api); if (!d) return; if (!LM) { LM = document.createElement('canvas'); LM.width = 135; LM.height = 240; lg = LM.getContext('2d'); }
+    const d = D.den(s, api); if (!d) return; if (!LM) { LM = document.createElement('canvas'); LM.width = 135; LM.height = 240; lg = LM.getContext('2d'); }
     const c = chop(s) * (CAI.nhe ? .4 : .9); lg.globalCompositeOperation = 'source-over'; lg.fillStyle = `rgb(${d.nen.join()})`; lg.fillRect(0, 0, 135, 240); lg.globalCompositeOperation = 'lighter';
     for (const [x, y, r, a, b, m] of d.d) { const q = lg.createRadialGradient(x / 8, y / 8, 0, x / 8, y / 8, r / 8); q.addColorStop(0, `rgb(${a},${b},${m})`); q.addColorStop(.5, `rgba(${a},${b},${m},.42)`); q.addColorStop(1, `rgba(${a},${b},${m},0)`); lg.fillStyle = q; lg.fillRect(0, 0, 135, 240); }
     if (c) { lg.fillStyle = `rgba(200,215,255,${c})`; lg.fillRect(0, 0, 135, 240); } g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(LM, -4, -4, W + 8, H + 8); g.restore();
@@ -95,8 +108,8 @@ export function taoMan(D) {
     const t = s.t, [x0, y0, z] = gocNhin(s); g.save(); if (s.rung > 0 && !o.em) g.translate(S(t * 70) * 10 * s.rung, S(t * 91) * 7 * s.rung);
     if (s.canh) { const [a, tu, den, d = 5] = s.canh.a, p = em((t - s.canh.t0) / d), [x, y, k] = tu.map((q, i) => q + (den[i] - q) * p), hw = 540 / k, hh = 960 / k, im = A[a]; g.save(); g.translate(540, 960); g.scale(k, k); g.translate(-kep(x, hw, W - hw), -kep(y, hh, H - hh)); g.drawImage(im, 0, 0, W, H); g.restore(); }
     else {
-      g.translate(540, 960); g.scale(z, z); g.translate(-x0, -y0); g.drawImage(A.nen, 0, 0, W, H);
-      const ds = Object.keys(s.vai).map((id) => [lay(s, id).z, () => veVai(g, s, id)]); for (const [zz, f] of D.lop || []) ds.push([zz, () => f(g, s, A, api)]); ds.push([40, () => dem(g, s)], [45, () => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); hatNhieu(g, s); g.restore(); }]);
+      g.translate(540, 960); g.scale(z, z); g.translate(-x0, -y0); (D.veNen && !s.nen ? D.veNen(g, s, A, api) : g.drawImage(A[s.nen || 'nen'], 0, 0, W, H));
+      const ds = Object.keys(s.vai).map((id) => [lay(s, id).z, () => veVai(g, s, id)]); for (const [zz, f, luon] of D.lop || []) if (!s.nen || luon) ds.push([zz, () => f(g, s, A, api)]); ds.push([40, () => dem(g, s)], [45, () => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); hatNhieu(g, s); g.restore(); }]);
       if (!s.ket) for (const k in MON) if (s.con[k] && !(o.giu?.k === k && !MON[k].cham)) ds.push([MON[k].z ?? 50, () => veMon(g, s, k)]);
       ds.sort((a, b) => a[0] - b[0]).forEach((q) => q[1]());
       if (o.giu) { const d = o.giu; if (d.vung && !o.sach) { const b = hop(s, d.vung); if (b) { g.setLineDash([26, 18]); g.lineDashOffset = -t * 60; g.lineWidth = 8; g.strokeStyle = '#e0a826'; vien(g, ...b, 26); g.stroke(); g.setLineDash([]); } } const im = hinhMon(s, d.k); vat(g, im, d.x, d.y - 40, 225 / Math.max(im.width, im.height), .06 * S(t * 6)); }
@@ -109,7 +122,7 @@ export function taoMan(D) {
     if (!s.ket) { const n = s.nguyVe; if (n > 62) { const q = g.createRadialGradient(540, 960, 520, 540, 960, 1120), k = (n - 62) / 38 * (.4 + .2 * Math.max(0, S(t * 7))); q.addColorStop(0, 'rgba(120,8,6,0)'); q.addColorStop(1, `rgba(120,8,6,${k})`); g.fillStyle = q; g.fillRect(0, 0, W, H); } const an = kep(1 - (z - 1.04) / .14, 0, 1); if (an > .02 && s.viec?.k !== 'mo' && !(s.hu && t - s.hu.t0 < s.hu.a[1])) { g.globalAlpha = an; tren(g, s, n); g.globalAlpha = 1; } }
     if (s.tin) tinNhan(g, s); thoai(g, s);
   }
-  function veMon(g, s, k) { const t = s.t, m = MON[k], nh = s.nhac?.k === k && t - s.nhac.t0 < 4, r = m.r ? m.r * .82 : 118; if (nh) { const q = g.createRadialGradient(m.x, m.y, r * .3, m.x, m.y, r * 1.15); q.addColorStop(0, `rgba(255,206,96,${.62 + .25 * S(t * 8)})`); q.addColorStop(1, 'rgba(255,206,96,0)'); g.fillStyle = q; g.beginPath(); g.arc(m.x, m.y, r * 1.15, 0, 7); g.fill(); } if (m.s) vat(g, hinhMon(s, k), m.x, m.y, m.k * (nh ? 1.08 : 1), (m.xoay || 0) + (nh ? .1 * S(t * 14) : 0)); }
+  function veMon(g, s, k) { const t = s.t, m = MON[k], nh = s.nhac?.k === k && t - s.nhac.t0 < 4, r = m.r ? m.r * .82 : 118; if (nh) { const q = g.createRadialGradient(m.x, m.y, r * .3, m.x, m.y, r * 1.15); q.addColorStop(0, `rgba(255,206,96,${.62 + .25 * S(t * 8)})`); q.addColorStop(1, 'rgba(255,206,96,0)'); g.fillStyle = q; g.beginPath(); g.arc(m.x, m.y, r * 1.15, 0, 7); g.fill(); } const im = m.s && hinhMon(s, k); if (im) vat(g, im, m.x, m.y, (m.k || (m.to || 180) / Math.max(im.width, im.height)) * (nh ? 1.08 : 1), (m.xoay || 0) + (nh ? .1 * S(t * 14) : 0)); }
   function tinNhan(g, s) { // tin nhắn hiện như trên điện thoại
     const [ai, nd] = s.tin.a, q = em((s.t - s.tin.t0) * 4); g.save(); g.font = '700 47px "Be Vietnam Pro",sans-serif'; const d = []; let l = ''; for (const w of nd.split(' ')) { if (g.measureText(l + ' ' + w).width > 860 && l) { d.push(l); l = w; } else l = l ? l + ' ' + w : w; } d.push(l);
     const h = 150 + d.length * 62, y = 270 - (1 - q) * 120; g.globalAlpha = q; g.fillStyle = 'rgba(0,0,0,.5)'; vien(g, 58, y + 12, 964, h, 44); g.fill(); g.fillStyle = '#eef3f4'; vien(g, 58, y, 964, h, 44); g.fill(); g.fillStyle = '#2f9e62'; vien(g, 92, y + 32, 62, 62, 18); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(123, y + 60, 19, 15, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(112, y + 68); g.lineTo(110, y + 84); g.lineTo(126, y + 72); g.fill();
@@ -125,6 +138,6 @@ export function taoMan(D) {
 function cachChoi(D) { const d = D.buoc.filter((b) => b.dung).map((b) => [b.k, b.den]), b = D.buoc.filter((q) => !q.dung).map((q) => [q.k, q.den]); return [{ ten: 'Thắng, có làm sai một lần cho vui', ds: [b[D.bayQuay ?? 0], ...d] }, { ten: 'Thắng nhanh, làm đúng hết', ds: d }, { ten: 'Thua, làm sai hết', ds: b }]; }
 // nạp hình của một màn trong public/hinh/m<số>
 export async function napHinhMan(m, bao = () => { }) {
-  const ds = m.D.hinh, mot = (t) => new Promise((k, h) => { const i = new Image(); i.onload = () => k(i); i.onerror = () => h(Error(t)); i.src = `hinh/m${m.so}/${t}.webp`; }); let n = 0;
+  const ds = m.D.hinh, mot = (t) => new Promise((k, h) => { const i = new Image(); i.onload = () => k(i); i.onerror = () => h(Error(t)); i.src = `hinh/${t.includes('/') ? t : t[0] === 'V' ? 'chung/' + t : `m${m.so}/${t}`}.webp`; }); let n = 0;
   return Object.fromEntries(await Promise.all(ds.map(async (t) => { const i = await mot(t).catch(() => mot(t)); bao(++n / ds.length); return [t, i]; })));
 }
