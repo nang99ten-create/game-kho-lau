@@ -40,7 +40,7 @@ export const im = (o) => { if (C) o ? C.suspend() : C.resume(); };
 const TO = { s_san1: .7, s_san2: .7, s_san3: .7, s_tho: .8, s_lanh: .8, s_vai: .7, s_goi: .8 }, HU = { s_hu: .2, s_gao: .25, s_chom: .4 }; // TO: tiếng nào to quá thì hạ ở đây. HU: khi người chơi tắt hù doạ
 // Đổi việc xảy ra trong màn thành tiếng. B là bàn trộn (hoặc chính module này lúc chơi), at là giây (chỉ cần khi xuất video)
 export function nghe(s, B, at) {
-  for (const e of s.ra.splice(0)) { if (e.sfx) B.tieng(e.sfx, (TO[e.sfx] ?? 1) * (CAI.nhe ? HU[e.sfx] ?? 1 : 1), at); if (e.im) B.imNoi(at); if (e.noi && !B.noi(s.so, e.noi, at)) B.lap(...e.noi.slice(0, 2), at, s.giong); }
+  for (const e of s.ra.splice(0)) { if (e.sfx) B.tieng(e.sfx, (TO[e.sfx] ?? 1) * (CAI.nhe ? HU[e.sfx] ?? 1 : 1), at); if (e.im) B.imNoi(at); if (e.rm && at === undefined) try { navigator.vibrate?.(e.rm); } catch { } if (e.noi && !B.noi(s.so, e.noi, at)) B.lap(...e.noi.slice(0, 2), at, s.giong); }
   const a = s.D.am(s); for (const k of s.D.nenAm) B.to(k, a[k] || 0, at);
 }
 // chạy lại cả màn thật nhanh, không hình, để trộn tiếng cho video

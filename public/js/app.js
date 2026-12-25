@@ -13,7 +13,7 @@ function datDev(o) { dev = o; try { o ? localStorage.setItem('dev', '1') : local
 function xemSo() { $('hso').hidden = !dev; if (dev) veSo($('so'), (n) => { const m = MAN.find((q) => q.D.dem === n); return m ? `${m.so}. ${m.M.TEN}` : ''; }); }
 const KHOA = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sao = (n) => [0, 1, 2].map((i) => `<span class="s${i < n ? '' : ' tat'}">★</span>`).join('');
 function veChon() {
-  const sap = MAN.map(({ so, M, D }) => { const mo = moKhoa(so); return `<div class="o${mo ? '' : ' khoa'}"><button ${mo ? `data-man="${so}"` : 'disabled'}>${mo ? `<img src="hinh/nho/${so}.webp" alt="" loading="lazy">` : `<i>${KHOA}</i>`}<b>${so}. ${mo ? M.TEN : '???'}</b><small>${mo ? sao(LUU[so].sao) : `Thắng màn ${so - 1} để mở`}</small></button>${dev ? `<button class="q" data-quay="${so}">Quay video</button>` : ''}</div>`; }), sau = SAU.map((m) => `<div class="o khoa"><button disabled><i class="gio">${m.gio}</i><b>${m.so}. ${m.ten}</b><small>Sắp ra mắt</small></button></div>`); $('man').innerHTML = [...sap, ...sau].join('');
+  const sap = MAN.map(({ so, M, D }) => { const mo = moKhoa(so); return `<div class="o${mo ? '' : ' khoa'}"><button ${mo ? `data-man="${so}"` : 'disabled'}>${mo ? `<img src="hinh/nho/${so}.webp" alt="" loading="lazy">` : `<i>${KHOA}</i>`}<b>${so}. ${mo ? LUU[so].ket.thang && D.tenThang || M.TEN : '???'}</b><small>${mo ? sao(LUU[so].sao) : `Thắng màn ${so - 1} để mở`}</small></button>${dev ? `<button class="q" data-quay="${so}">Quay video</button>` : ''}</div>`; }), sau = SAU.map((m) => `<div class="o khoa"><button disabled><i class="gio">${m.gio}</i><b>${m.so}. ${m.ten}</b><small>Sắp ra mắt</small></button></div>`); $('man').innerHTML = [...sap, ...sau].join('');
   const kets = MAN.reduce((a, m) => a + Object.keys(LUU[m.so].ket).length, 0), n = MAN.filter((m) => LUU[m.so].ket.thang).length, giua = n > 0 && n < MAN.length; $('tongket').textContent = `Đã thắng ${n} trong ${MAN.length} màn, xem ${kets} trong ${MAN.length * 2} cái kết.`; $('mdev').textContent = dev ? 'Thoát chế độ dev' : 'dev'; $('dev0').className = dev ? 'bat' : '';
   $('bchoi').textContent = giua ? `Chơi màn ${choiTiep()}` : 'Chơi'; $('bchoi').classList.toggle('dai', giua);
 }
@@ -40,12 +40,12 @@ const vt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.
 const trung = (x, y) => Object.entries(man.M.MON).filter(([k]) => s.con[k]).map(([k, m]) => [Math.hypot(x - m.x, y - m.y) / (m.r || 118), k]).sort((a, b) => a[0] - b[0]).filter((a) => a[0] < 1)[0]?.[1];
 function tha(x, y) { const k = giu.k; giu = chon = null; A.tieng('s_tha', .6); man.M.tha(s, k, x, y); }
 c.addEventListener('pointerdown', (e) => {
-  A.mo(); if (trang !== 'choi' || dung || !s) return; if (tu) return tam(1); if (s.viec?.k === 'mo') return man.M.boQua(s); if (s.viec || s.ket) return; const [x, y] = vt(e), k = trung(x, y);
+  A.mo(); if (trang !== 'choi' || dung || !s) return; if (tu) return tam(1); if (s.viec?.k === 'mo') return man.M.boQua(s); if (s.viec || s.ket) return; const [x, y] = vt(e); if (s.tro) { c.setPointerCapture(e.pointerId); return man.M.nhap(s, x, y, 1); } const k = trung(x, y);
   if (giu && chon && (man.M.dich(x, y, s, giu.k) || !k) && k !== giu.k) return tha(x, y);
   if (!k) return; if (man.M.MON[k].cham) { giu = chon = null; man.M.tha(s, k); return; } giu = { k, x, y, x0: x, y0: y }; chon = null; c.setPointerCapture(e.pointerId); A.tieng('s_cam');
 });
-c.addEventListener('pointermove', (e) => { if (!giu || chon) return; const [x, y] = vt(e); giu.x = x; giu.y = y; giu.vung = man.M.dich(x, y, s, giu.k); });
-c.addEventListener('pointerup', (e) => { if (!giu || chon) return; const [x, y] = vt(e); if (Math.hypot(x - giu.x0, y - giu.y0) < 26) { chon = giu.k; giu.vung = null; } else tha(x, y); }); c.addEventListener('pointercancel', () => { giu = chon = null; });
+c.addEventListener('pointermove', (e) => { if (s?.tro && trang === 'choi' && !tu && !dung) { if (s.tay?.xuong) man.M.nhap(s, ...vt(e), 1); return; } if (!giu || chon) return; const [x, y] = vt(e); giu.x = x; giu.y = y; giu.vung = man.M.dich(x, y, s, giu.k); });
+c.addEventListener('pointerup', (e) => { if (s?.tro && !tu) return man.M.nhap(s, ...vt(e), 0); if (!giu || chon) return; const [x, y] = vt(e); if (Math.hypot(x - giu.x0, y - giu.y0) < 26) { chon = giu.k; giu.vung = null; } else tha(x, y); }); c.addEventListener('pointercancel', () => { giu = chon = null; if (s?.tro && !tu) man.M.nhap(s, 0, 0, 0); });
 // ---- nút
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; A.mo(); const d = b.dataset; if (d.di) di(d.di); if (d.man) choi(+d.man); if ('quay' in d) moQuay(+d.quay || man.so); });
 $('bchoi').onclick = () => choi(choiTiep()); $('goi').onclick = () => man.M.nhac(s); $('lai').onclick = $('k2').onclick = () => choi(man.so); $('qua').onclick = () => { A.imNoi(); s.xong = true; };

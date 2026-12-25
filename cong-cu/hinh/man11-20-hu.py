@@ -1,0 +1,13 @@
+import sys; W2=0; sys.argv=['x']; src=open('/home/claude/work/them1120.py').read(); i=src.index('def ghi('); exec(src[:src.index("for m in range(11,16)")])
+exec('def hu('+src.split('def hu(')[1].split('\nD=')[0].replace('np.array([26,18,14])','np.array([120,150,165])')); D=lambda p:cv2.imread(O+p+'.webp',-1)
+hu12=hu; exec('def hu('+src.split('def hu(')[1].split('\nD=')[0])
+hu12(12,'hu2',D('m12/b7'),(.18,0,.82,.62),1.0,.9)
+hu(18,'hu2',D('m18/b3'),(.17,0,.55,1),.75)
+p=O+'m12/hu2.webp'; im=cv2.imread(p); H,W2=im.shape[:2]; l=np.zeros_like(im); 
+for dx in (-68,68): cv2.ellipse(l,(int(W2*.55)+dx,int(H*.33)),(40,26),0,0,360,(235,245,250),-1,cv2.LINE_AA)
+l2=np.clip(l.astype(np.float32)+cv2.GaussianBlur(l,(0,0),24)*.7,0,255)
+for dx in (-68,68): cv2.circle(l2,(int(W2*.55)+dx,int(H*.33)),9,(0,0,0),-1,cv2.LINE_AA)
+cv2.imwrite(p,np.where(l2.max(2,keepdims=True)>14,np.maximum(l2,im*(l==0)*0),im).astype(np.uint8) if 0 else np.clip(np.maximum(im,l2)*(1-0),0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,85])
+hu(16,'hu2',D('m16/b1'),(.12,0,.88,.36),.8)
+hu(20,'hu2',D('m20/b0'),(0,0,1,.62),.75)
+hu(17,'hu2',D('m17/b7'),(.2,.1,.8,.8),.8)

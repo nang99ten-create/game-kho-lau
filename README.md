@@ -10,18 +10,21 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `public/js/may.js` | Bộ máy chung. Mỗi màn chỉ là dữ liệu, ý nghĩa từng mục ghi ở đầu file |
 | `public/js/do-nghe.js` | Đồ nghề dùng chung: cú hù, luồng đèn, mưa, khói |
 | `public/js/man<số>.js` | Dữ liệu từng màn: vị trí, lời thoại, bước đúng, bẫy, hù doạ, ánh sáng, hai kết |
+| Cách chơi khác kéo thả | Khai báo trong mục `tro` của màn (xem đầu `may.js`). Màn 12 giữ để đi, 13 canh máy chụp, 15 vuốt theo gương, 16 gõ giữ tiếng, 19 ngón tay là con mắt. Hàm `tu` là ngón tay tự chơi, dùng luôn để làm mẫu, quay video và thử tự động |
 | `public/js/tu-choi.js` | Tự chơi và xuất video MP4 (chế độ dev) |
 | `public/js/am.js` | Nhạc, tiếng động, giọng nói |
 | `public/js/noi.js`, `noi-bang.js` | Câu nào nằm ở giây nào trong `public/am/noi/m<số>.mp3`. Câu sau luôn chờ câu trước nói xong |
 | `public/hinh/m<số>/` | Hình đã cắt của từng màn |
 | `cong-cu/hinh/` | Tách nền hồng, phóng nét gấp đôi (waifu2x) và cắt hình. Đường dẫn trong đó là của máy lúc làm, cần sửa lại nếu chạy ở chỗ khác |
 | `cong-cu/lam-bia.py` | Làm ảnh bìa dọc, ảnh chia sẻ và biểu tượng |
-| `cong-cu/tao-am.py` | Làm lại toàn bộ nhạc và tiếng động |
+| `cong-cu/tao-am.py`, `tao-am-2.py` | Làm lại nhạc và tiếng động (file thứ hai là tiếng thêm cho màn 11-20) |
 | `cong-cu/thu-choi.py` | Chơi thật bằng chuột mọi màn như người chơi thường |
 | `cong-cu/thu-man.py` | Tua nhanh một màn, chụp ảnh ghép mọi cảnh (`thang`, `thua`, `bay`, `nguy`) |
 | `cong-cu/thu-giong.py` | Đo câu nói có đè nhau, thiếu giọng hay thiếu tiếng không |
 | `cong-cu/thu-tieng.py` | Trộn tiếng cả màn ra file wav |
 | `cong-cu/thu-quay.py` | Thử chế độ dev và quay video |
+
+Hình màn 11-20 cắt bằng `cong-cu/hinh/man11-20.py` rồi `man11-20-them.py`, `man11-20-hu.py`.
 
 Tiến độ lưu trong trình duyệt người chơi, mỗi màn một ô `tu_<số>`. Thêm màn mới: chép khuôn của `man1.js`, thêm vào `MAN` trong `cac-man.js`, bỏ dòng tương ứng trong `SAU`, thêm ảnh nhỏ `public/hinh/nho/<số>.webp`. Mỗi màn có số `dem` riêng (21 là màn 1) để số liệu không lẫn với các màn cũ đã xoá.
 

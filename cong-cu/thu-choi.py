@@ -1,5 +1,5 @@
 # Chơi thật bằng chuột mọi màn như người chơi thường, giữa chừng đóng trang mở lại. Chạy: python3 cong-cu/thu-choi.py [thư mục]
-import http.server, threading, functools, os, sys
+import http.server, threading, functools, os, sys, time
 from playwright.sync_api import sync_playwright as P
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../public'); O = sys.argv[1] if len(sys.argv) > 1 else '/tmp/choi'; os.makedirs(O, exist_ok=True)
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -19,8 +19,24 @@ with P() as p:
     def vao(so): g.wait_for_function(f"()=>THU.man.so==={so}&&THU.s&&!THU.s.xong&&!document.getElementById('choi').hidden", timeout=20000)
     tu = int(os.environ.get('TU', 1)); g.evaluate("""t=>{for(let i=1;i<t;i++)localStorage.setItem('tu_'+i,JSON.stringify({sao:2,ket:{thang:1}}))}""", tu); g.close(); g = mo(); g.click('#bchoi'); vao(tu)  # TU=5: bắt đầu từ màn 5
     for so in range(int(os.environ.get('TU', 1)), n + 1):
-        ranh(); buoc = g.evaluate("()=>THU.man.cach[1].ds"); goi = g.evaluate("()=>THU.man.M.goiY(THU.s)[0]"); assert goi == buoc[0][0], (so, goi, buoc[0])
-        for i, (k, d) in enumerate(buoc):
+        ranh(); buoc = g.evaluate("()=>THU.man.cach[1].ds.map(b=>b.tro?null:b)"); goi = g.evaluate("()=>THU.man.M.goiY(THU.s)[0]"); assert not buoc[0] or goi == buoc[0][0], (so, goi, buoc[0])
+        for i, b_ in enumerate(buoc):
+            if b_ is None:  # cách chơi mới: ngón tay tự chơi chỉ chỗ, chuột thật làm theo
+                ranh(); r = g.locator('#c').bounding_box(); f = r['width'] / 1080; nhan = False; n0 = g.evaluate("()=>Object.keys(THU.s.co).length"); t0 = time.time()
+                while time.time() - t0 < 60:
+                    v = g.evaluate("()=>{const s=THU.s,q=s.tro;return{x:!!s.viec||!!s.ket,tim:s.tim,p:q&&THU.man.D.tro[q.b.tro].tu(s,q)}}")
+                    if v['x']: break
+                    q = v['p']
+                    if q and q['xuong']:
+                        g.mouse.move(r['x'] + q['x'] * f, r['y'] + q['y'] * f)
+                        if not nhan: g.mouse.down(); nhan = True
+                    elif nhan: g.mouse.up(); nhan = False
+                    g.wait_for_timeout(12)
+                if nhan: g.mouse.up()
+                k = g.evaluate("()=>[THU.s.viec?.k,THU.s.tim,THU.s.sai]"); print('  ', so, 'lượt', i + 1, k, round(time.time() - t0, 1), 'giây', flush=True); assert v['x'], (so, i, 'kẹt')
+                if g.evaluate("()=>!THU.man.D.buoc.find(b=>b.viec===THU.s.viec?.k)?.dung"): buoc.insert(i + 1, None)
+                continue
+            k, d = b_
             ranh(); assert g.evaluate("()=>!THU.s.ket"), (so, k, 'thua sớm'); r = g.locator('#c').bounding_box(); f = r['width'] / 1080; a, c2, cham = g.evaluate("([k,d])=>{const m=THU.man.M.MON[k];return[[m.x,m.y],d?THU.man.M.tam(THU.s,d):null,!!m.cham]}", [k, d]); X = lambda q: (r['x'] + q[0] * f, r['y'] + q[1] * f)
             if cham: g.mouse.click(*X(a))
             elif (so + i) % 2: g.mouse.move(*X(a)); g.mouse.down(); g.mouse.move(*X([(a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2]), steps=3); g.mouse.move(*X(c2), steps=3); g.mouse.up()

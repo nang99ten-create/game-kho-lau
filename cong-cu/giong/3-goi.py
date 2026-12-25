@@ -32,6 +32,18 @@ def pha(c, x):  # giọng người thật thì để nguyên bản thu. Chỉ b�
     if a in ('nvy', 'vyg'): y = the(x, .98, .5, 0, ch or 1.12); return vang(lop(y, (the(x, .74, .5, 0, ch or 1.12), .12)), 1, .2), .2
     if a == 'kin': return vang(the(x, 1, .3, .12, ch or 1.12), 1, .24), .4
     if a == 'nhai': x = loc(x, 90, 5200); y = the(x, 1, .4, 0, 1.1); return vang(lop(y, (the(x, 1.35, .4, 0, 1.1), .28), (the(x, .68, .4, 0, 1.1), .4)), .9, .2), .2
+    if a == 'nghi': return vang(cham(x), .5, .12), .1  # nghĩ thầm: hơi vang nhẹ trong đầu
+    if a == 'song': return vang(the(x, .9, .2, .15, ch or 1.5), 1.6, .4), .5
+    if a == 'khach' and so == 16: return vang(lop(the(x, .92, .3, 0, 1.1), (the(x, 1.25, .3, 0, 1.1), .35), (the(x, .7, .3, 0, 1.1), .4)), .9, .2), .2
+    if a in ('gia',) and 10 < so < 21: return vang(the(x, 1.03, .25, 0, ch or 1.04), .7, .12), .1
+    if a == 'ngoai' and so == 20 and c['o'] in ('hop', 'den', 'phan', 'ao'): return vang(loc(cham(x), 220, 4600), .9, .22), .2  # vọng qua cái tủ
+    if a == 'moc': return vang(lop(the(x, .92, .3, 0, ch or 1.14), (the(x, .62, .5, 0, ch or 1.14), .16)), .9, .17), .3  # Ông Mộc: chậm rãi, lịch sự, có tiếng trầm đi kèm
+    if a == 'namgia': return loc(the(x, 1, .85, 0, 1.12), 260, 4400), 0  # Năm giả: đều đều qua điện thoại
+    if a == 'binnhan': return loc(cham(x), 260, 4400), 0
+    if a == 'loto': return vang(loc(x, 260, 5200), .6, .16), .1
+    if a == 'khach' and so == 24: return vang(lop(the(x, .92, .3, 0, 1.1), (the(x, 1.25, .3, 0, 1.1), .35), (the(x, .7, .3, 0, 1.1), .4)), .9, .2), .2
+    if a == 'be' and so == 30: return vang(the(x, .98, .2, .1, 1.2), 1.4, .3), .5
+    if a == 'tam': return vang(cham(x), .8, .14), .1
     if a in ('uot', 'can', 'doi'): return vang(the(x, .84, .1, 0, 1.05) if a == 'doi' else x, 1, .22), .3
     return cham(x), 0
 if __name__ == '__main__':

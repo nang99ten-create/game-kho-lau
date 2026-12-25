@@ -4,15 +4,15 @@ const NGHI = .7, KEO = 1.25, CHAM = .95, F = 30, em = (p) => { p = Math.min(1, M
 export function tuChoi(man, cach) {
   const { M } = man, s = M.moi(); M.batDau(s, 'mo'); let i = 0, q = 0; const o = {
     s, giu: null, tay: null, buoc(dt) {
-      M.buoc(s, dt); if (s.viec || s.ket) { q = 0; o.giu = o.tay = null; return; } const v = cach.ds[i]; if (!v) { s.nguy = Math.min(100, s.nguy + dt * 30); return; } q += dt; if (q < NGHI) return;
-      const [k, d] = v, m = M.MON[k];
+      const coTro = s.tro; M.buoc(s, dt); if (coTro && s.viec) i++; if (s.viec || s.ket) { q = 0; o.giu = o.tay = null; return; } const v = cach.ds[i]; if (!v) { s.nguy = Math.min(100, s.nguy + dt * 30); return; } q += dt; if (v.tro && s.tro) { const p = man.D.tro[s.tro.b.tro].tu(s, s.tro, v.sai); M.nhap(s, p?.x ?? 0, p?.y ?? 0, !!p?.xuong); o.tay = p?.xuong ? { x: p.x - 30, y: p.y - 26, u: 1, nhan: 1 } : null; return; } if (q < NGHI) return;
+      if (v.tro) return; const [k, d] = v, m = M.MON[k];
       if (m.cham) { const u = Math.min(1, (q - NGHI) / CHAM), p = em(u * 1.5), x = m.x + 150 * (1 - p) * (m.x > 700 ? -1 : 1), y = m.y + 260 * (1 - p); o.tay = { x: x - 20, y: y - 16, u, nhan: u > .72 }; if (u >= 1) { o.tay = null; q = 0; i++; M.tha(s, k); } return; }
       const [x1, y1] = M.tam(s, d), u = Math.min(1, (q - NGHI) / KEO), p = em((u - .16) / .84), x = m.x + (x1 - m.x) * p, y = m.y + (y1 - m.y) * p - Math.sin(p * Math.PI) * 90;
       if (!o.giu) o.cam = 1; o.giu = { k, x, y }; o.tay = { x, y, u }; if (u >= 1) { o.giu = o.tay = null; o.tha = 1; q = 0; i++; M.tha(s, k, x1, y1); }
     },
   }; return o;
 }
-export function daiCach(man, cach) { const t = tuChoi(man, cach); let n = 0; while (!t.s.xong && n < 120 * F) { t.buoc(1 / F); n++; } return n / F + .4; }
+export function daiCach(man, cach) { const t = tuChoi(man, cach); let n = 0; while (!t.s.xong && n < 240 * F) { t.buoc(1 / F); n++; } return n / F + .4; }
 export function veTuChoi(man, g, t) {
   man.V.ve(g, t.s, { giu: t.giu, sach: 1 }); if (!t.tay) return; const { x, y, u, nhan } = t.tay, r = t.giu ? 40 + 26 * Math.max(0, 1 - u * 7) : nhan ? 34 : 50; g.save(); g.globalAlpha = Math.min(1, u * 12); g.fillStyle = nhan ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.35)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 7; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 14; g.beginPath(); g.arc(x + 30, y + 26, r, 0, 7); g.fill(); g.stroke(); g.restore();
 }
