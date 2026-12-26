@@ -11,7 +11,7 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `public/js/do-nghe.js` | Đồ nghề dùng chung: cú hù, luồng đèn, mưa, khói |
 | `public/js/man<số>.js` | Dữ liệu từng màn: vị trí, lời thoại, bước đúng, bẫy, hù doạ, ánh sáng, hai kết |
 | Cách chơi khác kéo thả | Khai báo trong mục `tro` của màn (xem đầu `may.js`). Màn 12 giữ để đi, 13 canh máy chụp, 15 vuốt theo gương, 16 gõ giữ tiếng, 19 ngón tay là con mắt. Hàm `tu` là ngón tay tự chơi, dùng luôn để làm mẫu, quay video và thử tự động |
-| `public/js/tu-choi.js` | Tự chơi và xuất video MP4 (chế độ dev) |
+| `public/js/tu-choi.js` | Tự chơi và xuất video MP4 (chế độ dev). Ô **Quay sạch** bỏ bong bóng thoại, tim, thanh nguy hiểm và giọng nói, để Xưởng Short lồng tiếng mà không bị hai lớp chữ |
 | `public/js/am.js` | Nhạc, tiếng động, giọng nói |
 | `public/js/noi.js`, `noi-bang.js` | Câu nào nằm ở giây nào trong `public/am/noi/m<số>.mp3`. Câu sau luôn chờ câu trước nói xong |
 | `public/hinh/m<số>/` | Hình đã cắt của từng màn |

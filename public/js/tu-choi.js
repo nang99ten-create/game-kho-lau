@@ -13,18 +13,19 @@ export function tuChoi(man, cach) {
   }; return o;
 }
 export function daiCach(man, cach) { const t = tuChoi(man, cach); let n = 0; while (!t.s.xong && n < 240 * F) { t.buoc(1 / F); n++; } return n / F + .4; }
-export function veTuChoi(man, g, t) {
-  man.V.ve(g, t.s, { giu: t.giu, sach: 1 }); if (!t.tay) return; const { x, y, u, nhan } = t.tay, r = t.giu ? 40 + 26 * Math.max(0, 1 - u * 7) : nhan ? 34 : 50; g.save(); g.globalAlpha = Math.min(1, u * 12); g.fillStyle = nhan ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.35)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 7; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 14; g.beginPath(); g.arc(x + 30, y + 26, r, 0, 7); g.fill(); g.stroke(); g.restore();
+export function veTuChoi(man, g, t, khongChu) {
+  man.V.ve(g, t.s, { giu: t.giu, sach: 1, khongChu }); if (!t.tay) return; const { x, y, u, nhan } = t.tay, r = t.giu ? 40 + 26 * Math.max(0, 1 - u * 7) : nhan ? 34 : 50; g.save(); g.globalAlpha = Math.min(1, u * 12); g.fillStyle = nhan ? 'rgba(255,255,255,.65)' : 'rgba(255,255,255,.35)'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 7; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 14; g.beginPath(); g.arc(x + 30, y + 26, r, 0, 7); g.fill(); g.stroke(); g.restore();
 }
 // xuất MP4 1080x1920 ngay trong trình duyệt; hien là canvas để người dùng xem trong lúc chờ
-export async function quay(man, cach, hien, bao, dung) {
+// sach: không bong bóng thoại, không tim và thanh nguy hiểm, không giọng nói. Dùng khi đưa sang Xưởng Short lồng tiếng.
+export async function quay(man, cach, hien, bao, dung, sach) {
   const { W, H } = man.V, MB = await import('../lib/mediabunny.min.mjs'), dai = daiCach(man, cach), n = Math.round(dai * F); bao(0, 'Đang trộn tiếng');
   let codec = null; for (const x of ['avc', 'vp9', 'av1']) if (await MB.canEncodeVideo(x, { width: W, height: H, bitrate: 1e7 })) { codec = x; break; } if (!codec) throw Error('Trình duyệt này không xuất được video. Hãy dùng Chrome, Edge hoặc Cốc Cốc bản mới trên máy tính.');
-  const am = await A.tronVideo(tuChoi(man, cach), n / F, F, man.nhac), c = new OffscreenCanvas(W, H), g = c.getContext('2d', { alpha: false }); if (!await MB.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 192000 })) (await import('../lib/aac.mjs')).registerAacEncoder();
+  const am = await A.tronVideo(tuChoi(man, cach), n / F, F, man.nhac, sach), c = new OffscreenCanvas(W, H), g = c.getContext('2d', { alpha: false }); if (!await MB.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 192000 })) (await import('../lib/aac.mjs')).registerAacEncoder();
   const ra = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() }), hs = new MB.CanvasSource(c, { codec, bitrate: 1e7, keyFrameInterval: 2 }), as = new MB.AudioBufferSource({ codec: 'aac', bitrate: 192000 });
   ra.addVideoTrack(hs, { frameRate: F }); ra.addAudioTrack(as); await ra.start(); const pa = as.add(am).then(() => as.close()), t = tuChoi(man, cach);
   for (let i = 0; i < n; i++) {
-    if (dung()) { await ra.cancel(); return null; } veTuChoi(man, g, t); const mo = Math.max(0, (i - (n - 10)) / 10); if (mo) { g.fillStyle = `rgba(0,0,0,${mo})`; g.fillRect(0, 0, W, H); }
+    if (dung()) { await ra.cancel(); return null; } veTuChoi(man, g, t, sach); const mo = Math.max(0, (i - (n - 10)) / 10); if (mo) { g.fillStyle = `rgba(0,0,0,${mo})`; g.fillRect(0, 0, W, H); }
     await hs.add(i / F, 1 / F); t.buoc(1 / F); if (i % 6 === 0) { hien.drawImage(c, 0, 0); bao(i / n, `Đang quay ${Math.round(i / n * 100)}%`); await new Promise((r) => setTimeout(r)); }
   }
   bao(1, 'Đang đóng gói'); await pa; await ra.finalize(); return { blob: new Blob([ra.target.buffer], { type: 'video/mp4' }), dai: n / F };

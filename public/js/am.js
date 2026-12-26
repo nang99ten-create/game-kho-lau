@@ -48,8 +48,8 @@ export function nghe(s, B, at) {
   const a = s.D.am(s); for (const k of s.D.nenAm) B.to(k, a[k] || 0, at);
 }
 // chạy lại cả màn thật nhanh, không hình, để trộn tiếng cho video
-export async function tronVideo(tc, dai, F, nen) {
-  await Promise.all([napHet(), napNoi(tc.s.so)]); const X = new OfflineAudioContext(2, Math.ceil(dai * 48000), 48000), B = banTron(X, { nhac: .6, tieng: .9, noi: 1 }); B.nhac(nen, 0);
+export async function tronVideo(tc, dai, F, nen, khongNoi) {
+  await Promise.all([napHet(), napNoi(tc.s.so)]); const X = new OfflineAudioContext(2, Math.ceil(dai * 48000), 48000), B = banTron(X, { nhac: .6, tieng: .9, noi: khongNoi ? 0 : 1 }); B.nhac(nen, 0);
   for (let i = 0; i / F < dai; i++) { nghe(tc.s, B, i / F); if (tc.cam) { B.tieng('s_cam', 1, i / F); tc.cam = 0; } if (tc.tha) { B.tieng('s_tha', .6, i / F); tc.tha = 0; } tc.buoc(1 / F); }
   const b = await X.startRendering(), m = Math.round(.5 * 48000); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < m; i++) d[d.length - 1 - i] *= i / m; } return b;
 }
