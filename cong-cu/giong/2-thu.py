@@ -31,7 +31,7 @@ for c in json.load(open('/tmp/gg/cau.json')):
     g = G.get(f"{c['so']}|{c['ai']}") or G[c['ai']]; loi = re.sub(r'\(.*?\)', '', c['chu']).strip(' .') + ('' if c['chu'][-1] in '!?)' else '.'); ds.append(dict(c, loi=loi.strip(), cx=cx(c), vai=g[0], mp=g[1], f=f"/tmp/gg/wav/{c['so']}-{c['ai']}-{hashlib.md5(('%s|%s|%s' % (c['so'], c['ai'], c['chu'])).encode()).hexdigest()[:10]}.raw"))
 json.dump(ds, open('/tmp/gg/ds.json', 'w'), ensure_ascii=False)
 with sync_playwright() as p:
-    t0 = time.time(); b = p.chromium.launch(); g = b.new_page(); g.goto('http://localhost:8123/'); g.wait_for_timeout(1500)
+    t0 = time.time(); b = p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); g = b.new_page(); g.goto('http://localhost:8123/'); g.wait_for_timeout(1500)
     for c in ds:
         if os.path.exists(c['f']) and os.path.getsize(c['f']) > 20000 and '-f' not in sys.argv: continue
         try: open(c['f'], 'wb').write(base64.b64decode(g.evaluate(JS, c))); print(c['so'], c['ai'], round(time.time() - t0), flush=True)

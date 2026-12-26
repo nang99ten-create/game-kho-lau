@@ -53,7 +53,7 @@ if __name__ == '__main__':
     for so in sorted(CHI):
         ph, t, b = [], 0, {}
         for c in [c for c in ds if c['so'] == so]:
-            x = np.fromfile(c['f'], '<i2').astype(float) / 32768; k = SR // 100; cat = lambda x: (lambda e: (max(0, np.where(e > e.max() * .045)[0][0] - 3), np.where(e > e.max() * .045)[0][-1] + 4))(np.abs(x[:len(x) // k * k]).reshape(-1, k).max(1)); a, z = cat(x); x = x[a * k:z * k + k * 2]; y, duoi = pha(c, x)
+            x = np.fromfile(c['f'], '<i2').astype(float) / 32768; k = SR // 100; cat = lambda x: (lambda e: (max(0, np.where(e > e.max() * .012)[0][0] - 2), np.where(e > e.max() * .012)[0][-1] + 3))(np.abs(x[:len(x) // k * k]).reshape(-1, k).max(1)); a, z = cat(x); x = x[a * k:z * k + k * 2]; y, duoi = pha(c, x)
             e = np.abs(y[:len(y) // k * k]).reshape(-1, k).max(1); d = (np.where(e > e.max() * (.13 if duoi else .05))[0][-1] + 4) / 100; r = np.sqrt((y[np.abs(y) > .02] ** 2).mean()); y = gioihan(cao(y) * .15 / r); m = min(600, len(y)); y[-m:] *= np.linspace(1, 0, m)
             b[c['ai'] + '|' + c['chu']] = [round(t / SR, 2), round(float(min(d, len(y) / SR)), 2)]; q = int(np.ceil((len(y) + .3 * SR) / 441)) * 441; ph.append(np.r_[y, np.zeros(q - len(y))]); t += q
         x = np.concatenate(ph).astype(np.float32); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', '32000', '-b:a', '64k', f'{P}/am/noi/m{so}.mp3'], input=x.tobytes(), check=True); x.tofile('/tmp/gg/tat.raw'); bang[so] = b; print(so, len(b), 'câu', round(t / SR, 1), 'giây', os.path.getsize(f'{P}/am/noi/m{so}.mp3') // 1000, 'KB'); print('nghe thử: /tmp/gg/tat.raw')

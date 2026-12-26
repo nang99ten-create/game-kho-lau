@@ -18,6 +18,7 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `cong-cu/hinh/` | Tách nền hồng, phóng nét gấp đôi (waifu2x) và cắt hình. Đường dẫn trong đó là của máy lúc làm, cần sửa lại nếu chạy ở chỗ khác |
 | `cong-cu/lam-bia.py` | Làm ảnh bìa dọc, ảnh chia sẻ và biểu tượng |
 | `cong-cu/tao-am.py`, `tao-am-2.py`, `tao-am-3.py` | Làm lại nhạc và tiếng động (file thứ hai là tiếng thêm cho màn 11-20, file thứ ba cho màn 21-30) |
+| `cong-cu/tao-am-4.py` | Làm lại nhạc nền, nhịp tim, tiếng nền cho hợp loa điện thoại (26/12/2026). Chạy sau ba file trên, nếu không tiếng rè quay lại |
 | `cong-cu/thu-choi.py` | Chơi thật bằng chuột mọi màn như người chơi thường |
 | `cong-cu/thu-man.py` | Tua nhanh một màn, chụp ảnh ghép mọi cảnh (`thang`, `thua`, `bay`, `nguy`) |
 | `cong-cu/thu-giong.py` | Đo câu nói có đè nhau, thiếu giọng hay thiếu tiếng không |
@@ -40,3 +41,9 @@ Thử trên máy: `npx wrangler dev`.
 ## Giọng nói nhân vật
 
 Thu sẵn bằng bộ giọng Supertonic trong Xưởng Short, mỗi màn một file mp3, chỉ tải khi vào màn đó. Đổi lời thoại thì phải thu lại câu đó. Các bước trong `cong-cu/giong/`: `1-lay-cau.mjs` gom câu, `2-thu.py` chọn giọng và thu (cần mở máy chủ thử của Xưởng Short ở cổng 8123), `3-goi.py` pha giọng rồi gói thành mp3 và `noi-bang.js`.
+
+## Tránh tiếng bị rè
+
+- Loa điện thoại không phát nổi tiếng dưới khoảng 150 Hz, cố phát là rung màng. Nhạc và tiếng nền mới phải dồn lực từ 190 Hz trở lên. `am.js` lọc tiếng trầm trước bộ nén, đừng đổi thứ tự này.
+- Không dùng `tanh` để ép tiếng to: nó bẻ cong sóng. Dùng `gioihan` (trong `cong-cu`) hoặc `chanDinh` (trong `giong.js` của Xưởng Short).
+- Đo lại sau khi thêm tiếng: `python3 cong-cu/soat-tieng.py 1,2,3`. Phần dưới 170 Hz nên dưới 10% (bản cũ là 34 đến 42%).
