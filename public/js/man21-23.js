@@ -7,7 +7,7 @@ export const MOC = ['#3a2a1c', '#f0dcb8', '#8a6a42'], NHA = { me: ['#e2e6f5', '#
 const TIM21 = [{ x: 235, y: 1212, r: 110 }, { x: 390, y: 726, r: 110 }, { x: 872, y: 760, r: 110 }, { x: 395, y: 545, r: 120 }, { x: 1000, y: 930, r: 130 }], CHO21 = [null, [850, 1235, .74, 'W1'], [455, 1200, .62, 'W1'], [850, 1235, .74, 'W0'], null], BAY21 = ['guong', 'thay', 'choi'];
 export const m21 = taoMan({
   so: 21, ten: 'Ai cầm đèn vậy?', thanh: 'Pin yếu dần', hoi: 'Nhà có bốn người. Vậy kêu bạn là Năm nha.', tde: ['Kêu bạn là Năm nha', 'Đo cho vừa'], ket: [['b4', 'Kêu bạn là Năm nha'], ['hu', 'Đo cho vừa']],
-  hinh: ['nen', 'U0', 'U1', 'U5', 'U6', 'V2', 'W0', 'W1', 'W6', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'hu', 'm18/c1', 'chung/tu8'], mau: NHA, tiengNen: { nen_de: .3 }, sang: [],
+  hinh: ['nen', 'U0', 'U1', 'U5', 'U6', 'V2', 'W0', 'W1', 'W6', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'hu', 'cu/m18-c1', 'chung/tu8'], mau: NHA, tiengNen: { nen_de: .3 }, sang: [],
   den(s) { if (s.co.sangden) return { nen: [96, 92, 90], d: [[560, 1500, 900, 110, 80, 36]] }; if (s.viec && !s.co.tat) return { nen: [150, 156, 176], d: [[510, 520, 500, 60, 50, 30]] }; const t = s.tro && s.tay?.xuong ? s.tay : s.co.rung_den ? { x: 560 + 60 * S(s.t * 2), y: 1380 } : null; return { nen: [12, 13, 20], d: t ? [[t.x, t.y, 390, 240, 230, 190]] : [] }; },
   vai: { moc: { s: 'W1', x: 850, y: 1235, k: .74, z: 3, mo: 0, dau: .97 }, vy: { s: 'U0', x: 560, y: 1790, k: .62, z: 7, bong: 1, dau: .97 } }, noi: {}, mon: {}, cho: { moc: [540, 760] },
   tro: { roi: {
@@ -39,7 +39,7 @@ export const m21 = taoMan({
     thua: { dai: 13, moc: [[0, { co: ['im', 'tat'], sfx: 's_cong_tac' }], [1.4, { sfx: 's_cuon' }], [2.4, { noi: ['moc', 'Cao chừng này. Ngang chừng này.'] }], [5, { cho: 1, sfx: 's_cuon' }], [6, { noi: ['moc', 'Vừa khít.'] }], [7.4, { cho: 1, hu: ['hu', 1, 1, 1.4], sfx: 's_hu', rung: 2, toi: [1, .01] }], ...tiep(8.8, 'Đo cho vừa')] },
   },
   lop: [
-    [1.4, (g, s, A) => { if (!s.co.laq) anh(g, A['m18/c1'], 235, 1212, 82); if (!s.co.lan) anh(g, A.b0, 390, 712, 92); anh(g, A.b2, 872, 760, 96); anh(g, A[s.co.them_nguoi ? 'b4' : 'b3'], 395, 545, 160); if (s.co.nga) anh(g, A.b5, 230, 1640, 190); }], mepTu(21),
+    [1.4, (g, s, A) => { if (!s.co.laq) anh(g, A['cu/m18-c1'], 235, 1212, 82); if (!s.co.lan) anh(g, A.b0, 390, 712, 92); anh(g, A.b2, 872, 760, 96); anh(g, A[s.co.them_nguoi ? 'b4' : 'b3'], 395, 545, 160); if (s.co.nga) anh(g, A.b5, 230, 1640, 190); }], mepTu(21),
   ],
 });
 
@@ -48,7 +48,7 @@ const KHACH = [{ s: 'b0', that: 1, noi: ['me', 'Mưa gì mà mưa dữ! Mở c�
 const BAY22 = ['chom', 'la', 'gio'], KH = ['x_me', 'x_ngoai', 'x_bin', 'x_gia'], RONG = 400;
 export const m22 = taoMan({
   so: 22, cauThem: KHACH.map((k) => k.noi).filter(Boolean), ten: 'Ai gõ cửa?', thanh: 'Cửa sắp bung', hoi: 'Vy nói chuyện với Năm. Mà Mẹ hỏi: Năm nào?', tde: ['Năm nào?', 'Vạch trên cửa'], ket: [['b0', 'Năm nào?'], ['b4', 'Vạch trên cửa']],
-  hinh: ['nen', 'cua', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'U5', 'U6', 'hu', 'm21/hu', 'm11/b0', 'm11/b6', 'chung/tu8'], mau: { ...NHA, gia: ['#2a2412', '#ffe08a', '#7a5d1c'] }, tiengNen: { nen_mua: .6 }, sang: [], cho: { me: [540, 500], ngoai: [540, 500], bin: [540, 500], gia: [540, 500], moc: [540, 760], vy: [250, 1560] },
+  hinh: ['nen', 'cua', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'U5', 'U6', 'hu', 'm21/hu', 'cu/m11-b0', 'cu/m11-b6', 'chung/tu8'], mau: { ...NHA, gia: ['#2a2412', '#ffe08a', '#7a5d1c'] }, tiengNen: { nen_mua: .6 }, sang: [], cho: { me: [540, 500], ngoai: [540, 500], bin: [540, 500], gia: [540, 500], moc: [540, 760], vy: [250, 1560] },
   den: (s) => s.co.trongnha ? { nen: [150, 140, 128], d: [] } : { nen: [214, 210, 206], d: [] }, veNen: (g, s, A) => g.drawImage(A.cua, 0, 0, 1080, 1920), vai: { vy: { s: 'U5', x: 180, y: 2030, k: .74, z: 8, dau: .97 } }, noi: {}, mon: {},
   tro: { gat: {
     moi: (s) => { const i = KH.filter((k) => s.co[k]).length; s.ra.push({ sfx: 's_go3' }); s.khach = i; return { i, dx: 0, noi: 0, het: 10 }; },
@@ -78,7 +78,7 @@ export const m22 = taoMan({
   },
   lop: [
     [2, (g, s, A) => { // lỗ nhòm lớn: thấy thềm nhà và khách
-      if (s.co.trongnha) { g.fillStyle = '#2b2320'; g.fillRect(0, 0, 1080, 1920); const q = g.createRadialGradient(540, 700, 40, 540, 900, 900); q.addColorStop(0, '#8a6a42'); q.addColorStop(1, '#241a14'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); for (const [t, x, k] of [['m11/b0', 330, .8], ['m11/b6', 620, .72]]) { const im = A[t]; g.drawImage(im, x - im.width * k / 2, 1560 - im.height * k, im.width * k, im.height * k); } g.fillStyle = '#5a3d26'; g.fillRect(0, 1430, 1080, 490); g.fillStyle = '#6d4b30'; g.fillRect(0, 1430, 1080, 40); return; }
+      if (s.co.trongnha) { g.fillStyle = '#2b2320'; g.fillRect(0, 0, 1080, 1920); const q = g.createRadialGradient(540, 700, 40, 540, 900, 900); q.addColorStop(0, '#8a6a42'); q.addColorStop(1, '#241a14'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); for (const [t, x, k] of [['cu/m11-b0', 330, .8], ['cu/m11-b6', 620, .72]]) { const im = A[t]; g.drawImage(im, x - im.width * k / 2, 1560 - im.height * k, im.width * k, im.height * k); } g.fillStyle = '#5a3d26'; g.fillRect(0, 1430, 1080, 490); g.fillStyle = '#6d4b30'; g.fillRect(0, 1430, 1080, 40); return; }
       if (s.co.vach) { g.strokeStyle = 'rgba(240,235,220,.9)'; g.lineWidth = 9; g.lineCap = 'round'; for (const [y, w] of [[1240, 90], [1120, 90], [820, 190]]) { g.beginPath(); g.moveTo(640, y); g.lineTo(640 + w, y - 6); g.stroke(); } return; }
       const X = 540 + (s.dxCua || 0) * .5, Y = 900, r = RONG, i = s.khach ?? 0, K = s.viec?.k === 'mo' ? null : KHACH[i]; g.save(); g.fillStyle = '#0a0a0c'; g.beginPath(); g.arc(X, Y, r + 34, 0, 7); g.fill(); g.strokeStyle = '#8a6a2c'; g.lineWidth = 26; g.beginPath(); g.arc(X, Y, r + 18, 0, 7); g.stroke(); g.strokeStyle = '#d9b25a'; g.lineWidth = 6; g.beginPath(); g.arc(X, Y, r + 28, 0, 7); g.stroke(); g.beginPath(); g.arc(X, Y, r, 0, 7); g.clip(); g.drawImage(A.nen, X - 560, Y - 960, 1120, 1991);
       if (K?.s && !(s.viec && s.co['x_' + s.viec.k])) { let t = K.s; if (s.co.nut_mat) t = 'b4'; if (s.co.lo_mat) t = 'b5'; const im = A[t], k = .76; g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(X, Y + 365, 130, 18, 0, 0, 7); g.fill(); g.drawImage(im, X - im.width * k / 2, Y + 370 - im.height * k * (1 + .006 * S(s.t * 2.2)), im.width * k, im.height * k); }

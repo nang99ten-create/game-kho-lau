@@ -1,0 +1,59 @@
+// Màn 12: Tượng nào vừa nhúc nhích? Đèn tắt một giây, sáng lại thì chạm vào tượng đã đổi. Sau đó rọi đèn giữ cho tượng đứng im, rồi kéo cửa cuốn.
+import { taoMan } from './may.js'; import { VE, hu, mat, het, xem, noiT, anh, chay, dang, D1, D2, no, dongHo, thanhNgang, lac, vongSang } from './do-nghe.js';
+const S = Math.sin, kep = (v, a, b) => Math.min(b, Math.max(a, v)), BUC = [[130, 1062, .5], [368, 1012, .46], [713, 1012, .46], [930, 1062, .5]], BAY = ['nhich', 'nhich2', 'nhich'];
+const LUOT = [{ tr: ['e0', 'e6', 'e2', null], sau: ['e1', 'e6', 'e2', null], d: 0 }, { tr: ['e1', 'e6', 'e2', 'e4'], sau: ['e1', 'e6', 'e3', 'e4'], d: 2 }, { tr: ['e1', 'e7', 'e3', 'e4'], sau: ['e1', 'e7', 'e3', null], d: 3 }];
+const LAN = [{ h: 'e5', x: 270, k: .78 }, { h: 'e1', x: 560, k: .72 }, { h: 'e3', x: 850, k: .72 }];
+const cho = (L) => { const p = L.p ** 1.35; return { x: 550 + (L.x - 550) * (.16 + .84 * p), y: 1170 + 560 * p, k: L.k * (.2 + .8 * p) }; };
+export const m12 = taoMan({
+  so: 12, dem: 62, kd: 1.11, ten: 'Tượng nào vừa nhúc nhích?', thanh: 'Tượng tới gần', chinh: 'dom', hoi: 'Lần sau đi bảo tàng, đếm tượng lúc vô rồi đếm lại lúc ra nha.', tde: ['Người thứ tám', 'Thêm một bức tượng'], ket: [['ket', 'Người thứ tám'], ['hu', 'Thêm một bức tượng']], tren: [0, 0],
+  hinh: ['nen', 'nen2', 'can', 'hu', 'ket', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', ...D1, ...D2, 'e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8'], mau: { vua: ['#3a0f14', '#ffe3b0', '#c9963c'], casi: ['#fff0c0', '#4a3408', '#8a6a18'] }, tiengNen: { nen_u: .3 }, den: () => null,
+  vai: { dom: { s: 'c0', x: 1180, y: 1760, k: .76, z: 7, bong: 1, dau: .97 } },
+  noi: {}, mon: {}, cauThem: [],
+  tro: {
+    tim: { // tìm tượng đã đổi
+      moi(s) { const i = ['x_vo', 'x_ca'].filter((k) => s.co[k]).length; s.tg = LUOT[i].tr; dang(s, 'dom', 'c1', { x: 540, y: 1790, k: .6, lat: 1 }); return { i, pha: 0 }; },
+      buoc(s, q, dt, tay) { const L = LUOT[q.i]; if (!q.pha && s.t < s.noiXong) q.t = Math.min(q.t, .5); if (!q.pha && q.t > 1.5) { q.pha = 1; s.fx.tat12 = s.t; s.ra.push({ sfx: 's_cong_tac' }, { sfx: 's_lanh' }); } if (q.pha === 1 && q.t > 2.1) { q.pha = 2; s.tg = L.sau; dang(s, 'dom', 'c2'); s.ra.push({ sfx: 's_cong_tac' }); } if (q.pha < 2) return null; if (q.t > 11) return BAY[s.sai % 3]; if (!tay.nhan) return null; const j = BUC.findIndex(([x, y]) => Math.abs(tay.x - x) < 125 && tay.y > y - 500 && tay.y < y + 130); if (j < 0 || !L.sau[j] && j !== L.d) return null; s.chamO = BUC[j]; s.fx.trung = s.t; return j === L.d ? true : BAY[s.sai % 3]; },
+      tu(s, q, sai) { const L = LUOT[q.i], b = BUC[sai ? 1 : L.d]; return { x: b[0], y: b[1] - 210, xuong: q.t > 2.75 }; },
+      ve(g, s, A, api, q) { if (q.pha === 2) dongHo(g, 540, 330, 62, 1 - (q.t - 2.1) / 8.9); else if (!q.pha) api.chu(g, 'NHÌN KỸ...', 540, 330, 96, '#ffe08a', '#14100f', 14, '700 {}px "Be Vietnam Pro",sans-serif'); },
+    },
+    roi: { // rọi đèn, tượng nào bị rọi thì đứng im
+      moi(s) { s.lan = LAN.map((L, i) => ({ ...L, p: [.3, .12, .2][i] })); chay(s, 'dom', D1, 3, 1, { x: 200, y: 1810, k: .7, lat: 1 }); s.roi12 = [540, 1000]; return {}; },
+      buoc(s, q, dt, tay) { const d = s.roi12; if (tay.xuong) { d[0] += kep(tay.x - d[0], -2600 * dt, 2600 * dt); d[1] += kep(tay.y - d[1], -2600 * dt, 2600 * dt); } let buoc = 0; for (const L of s.lan) { const c = cho(L), h = 950 * c.k; L.roi = Math.abs(d[0] - c.x) < 130 + 90 * L.p && d[1] > c.y - h - 120 && d[1] < c.y + 120; if (!L.roi) { L.p += dt * .155; buoc = 1; } if (L.p >= 1) return BAY[s.sai % 3]; } if (buoc && (q.am = (q.am || .3) - dt) <= 0) { q.am = .5; s.ra.push({ sfx: 's_guoc' }); } return q.t > 4.6 ? true : null; },
+      tu(s, q, sai) { if (sai) return null; if (!q.nham || s.t > q.doi) { const L = [...s.lan].sort((a, b) => b.p - a.p)[0]; q.nham = L; q.doi = s.t + .62; } const c = cho(q.nham); return { x: c.x, y: c.y - 460 * c.k, xuong: q.t > .3 }; },
+      ve(g, s, A, api, q) { thanhNgang(g, api, 540, 300, 520, q.t / 4.6); },
+    },
+    cua: { // kéo cửa cuốn xuống ba lần
+      moi(s) { s.cua12 = 0; s.lan.forEach((L) => (L.p = Math.min(.62, L.p))); dang(s, 'dom', 'd4', { x: 540, y: 1840, k: .86, lat: 1 }); return { n: 0, d: 0 }; },
+      buoc(s, q, dt, tay) { q.d = tay.xuong && !q.da ? kep(tay.y - tay.y0, 0, 420) : 0; if (q.d >= 330) { q.da = 1; q.n++; q.d = 0; s.rung = .6; s.ra.push({ sfx: 's_dong_dinh' }); } if (!tay.xuong) q.da = 0; if (q.d > 40 && (q.am = (q.am || 0) - dt) <= 0) { q.am = .3; s.ra.push({ sfx: 's_lan' }); } const m = Math.min(1, (q.n + q.d / 420) / 3); s.cua12 += (m * .8 - s.cua12) * Math.min(1, dt * 14); s.vai.dom.s = D2[Math.min(3, Math.floor((q.da ? 1 : q.d / 330) * 3.9))]; for (const L of s.lan) L.p = Math.min(.95, L.p + dt * .05); return q.n >= 3 ? true : q.t > 12 ? 'nhich' : null; },
+      tu(s, q, sai) { if (sai) return null; const p = (q.t % .95 - .3) / .42; return { x: 700, y: 700 + 420 * kep(p, 0, 1), xuong: p > 0 && p < 1.15 }; }, ve(g, s, A, api) { for (let i = 0; i < 3; i++) api.chu(g, '▼', 860, 560 + i * 110 + 24 * S(s.t * 7 - i), 84, '#ffe08a', '#14100f', 12, '700 {}px sans-serif'); },
+    },
+  },
+  buoc: [
+    { tro: 'tim', viec: 'vo', dung: 1, goi: 'Nhớ kỹ dáng từng ông nha, đèn chớp là đổi liền.', nhan: 'NHỚ KỸ, đèn sáng lại thì CHẠM TƯỢNG ĐÃ ĐỔI' }, { tro: 'tim', viec: 'ca', dung: 1, can: 'vo', goi: 'Bốn tượng, có một tượng đổi dáng.', nhan: 'CHẠM TƯỢNG ĐÃ ĐỔI dáng' }, { tro: 'tim', viec: 'vua', dung: 1, can: 'ca', goi: 'Coi kỹ mấy cái bục, có thiếu ai không?', nhan: 'Có gì đó BIẾN MẤT, chạm vào chỗ đó' },
+    { tro: 'roi', viec: 'roi', dung: 1, can: 'vua', goi: 'Rọi đèn vô ông nào thì ông đó đứng im!', nhan: 'KÉO ĐÈN rọi vào tượng, bị rọi là nó ĐỨNG IM' }, { tro: 'cua', viec: 'dong', dung: 1, can: 'roi', goi: 'Kéo cửa xuống! Lẹ!', nhan: 'VUỐT XUỐNG BA LẦN để kéo cửa' }, ...BAY.map((viec) => ({ tro: 'tim', viec })),
+  ], bayQuay: 0,
+  ranh: [['dom', 'Hai mươi năm nay có ông nào chớp mắt đâu ta.'], ['dom', 'Trà nguội rồi mà tay vẫn run.'], ['dom', 'Lương gác đêm đâu có tính tiền hết hồn.']],
+  viec: {
+    mo: { dai: 5.6, moc: [[0, { toi: [1, .01], cam: [760, 1250, 1.5, .01], v: (s) => { s.tg = LUOT[0].tr; return {}; } }], [.2, { toi: [0, .8], v: { dom: { x: 700, trong: 2.6, lat: -1, dong: [D1, 6, 1] } }, sfx: 's_guoc' }], [1, { sfx: 's_guoc' }], [1.8, { sfx: 's_guoc' }], [2.8, { v: { dom: { s: 'c0', lat: 1 } }, noi: ['dom', 'Hai mươi năm gác tượng, có con nào nhúc nhích đâu!'] }], [5, { cho: 1, cam: VE }]] },
+    vo: { dai: 2.9, moc: [[0, { cam: [260, 860, 1.8, .4], sfx: 's_lanh', v: { dom: { s: 'c2' } } }], [.2, { noi: ['dom', 'Ủa, hồi nãy ông thủ thế mà?', [420, 560]] }], [2.4, { cho: 1, nguy: -10, cam: [540, 960, 1, .5] }]] },
+    ca: { dai: 2.9, moc: [[0, { cam: [713, 820, 1.8, .4], sfx: 's_hat', v: { dom: { s: 'c3' } } }], [.2, { noi: ['dom', 'Cô Ba, cô há miệng hồi nào vậy?', [540, 1200]] }], [2.4, { cho: 1, nguy: -10, cam: [540, 960, 1, .5] }]] },
+    vua: { dai: 7.2, moc: [[0, { cam: [860, 900, 1.8, .4], v: { dom: { s: 'c2' } } }], [.2, { noi: ['dom', 'Thiếu một ông! Ông vua đâu rồi?', [600, 1200]] }], [2.3, { cho: 1, im: 1, canh: ['can', [300, 1200, 1.5], [540, 900, 1.05], 2.4], sfx: 's_ngung' }], [3.1, { noi: ['vua', 'Trẫm mỏi chân quá rồi.', [700, 560]], sfx: 's_lanh' }], [5.2, { cho: 1, canh: null, nen: 'nen2', cam: VE, toi: [1, .01], v: (s) => { s.lan = LAN.map((L, i) => ({ ...L, p: [.3, .12, .2][i] })); return { dom: { x: 200, y: 1810, k: .7, s: 'c3', trong: .01 } }; } }], [5.4, { toi: [0, .5], sfx: 's_guoc' }], [6.4, { nguy: -8 }]] },
+    roi: { dai: 1.6, moc: [[0, { v: { dom: { s: 'c1' } }, sfx: 's_bip', fx: 'tat12b' }], [.3, { noi: ['dom', 'Đèn yếu pin rồi! Ra cửa lẹ!'] }], [1.4, { cho: 1, nguy: -8 }]] },
+    dong: { dai: 6.6, moc: [[0, { v: { dom: { s: 'c5', x: 300, k: .8, y: 1830 } } }], [.3, { noi: ['dom', 'Hết giờ tham quan, bệ hạ ơi!'] }], ...hu(2.6, 'hu', { v: { dom: { s: 'c3' } } }, { im: 1.1, dai: 1.05, k1: 1.2 }), [5.4, { v: (s) => { s.cua12 = 1; return {}; }, sfx: 's_dong_dinh', rung: 1 }]] },
+    nhich: { dai: 3.4, moc: [[0, { im: 1, fx: 'tat12', sfx: 's_cong_tac', v: { dom: { s: 'c3' } } }], [.5, { ...mat(), co: 'gan12' }], [1.2, { noi: ['dom', 'Tụi nó nhích tới kìa! Ai cho đi?'] }], [3, { cho: 1, co: '-gan12' }]] },
+    nhich2: { dai: 3.4, moc: [[0, { im: 1, fx: 'tat12', sfx: 's_cong_tac', v: { dom: { s: 'c3' } } }], [.5, { ...mat(), co: 'gan12' }], [1.2, { noi: ['vua', 'Nhà ngươi chỉ bậy, phạt đứng một trăm năm.', [540, 560]] }], [3, { cho: 1, co: '-gan12' }]] },
+    thang: { dai: 12.2, moc: [[0, { co: 'im', toi: [1, .4] }], [1, { ...xem(0, 'ket', [420, 1000, 1.7], [540, 1050, 1.25], 3)[1], sfx: 's_do_vo' }], [1.7, { noi: ['vosi', 'Trời ơi, bảy đứa mình đứng muốn gãy lưng!', [330, 560]] }], [4.4, { cho: 1, canh: ['ket', [540, 1050, 1.25], [540, 900, 1.1], 1.6], noi: ['casi', 'Bảy? Nãy giờ tui đếm tám mà.', [330, 830]] }], [6.6, { cho: 1, im: 1, canh: ['ket', [560, 760, 1.2], [560, 420, 2.6], 2.6], sfx: ['s_ngung', 's_lanh'] }], [8, {}], ...het(8.6, 'Người thứ tám')] },
+    thua: { dai: 10.6, moc: [[0, { co: 'im', sfx: 's_ngung', toi: [1, .4] }], [1, { nen: null, v: (s) => { s.tg = ['e1', 'e7', 'e3', 'e5']; s.lan = null; return { dom: { s: 'c3', x: 540, y: 1460, k: .6, trong: .01, nhip: 'im' } }; }, cam: [540, 900, 1.2, .01], toi: [0, 1] }], [2.4, { noi: ['vua', 'Bảo tàng mình có thêm bức tượng mới.', [540, 480]] }], [5, { cho: 1, hu: ['hu', 1, 1, 1.25], sfx: 's_hu', rung: 2, toi: [1, .01] }], ...het(6.6, 'Thêm một bức tượng')] },
+  },
+  lop: [
+    [2, (g, s, A) => { // tượng trên bục, lúc sai thì cả đám nhích tới
+      if (!s.tg) return; const gan = s.co.gan12 ? 1.35 : 1; s.tg.forEach((h, i) => { if (!h) return; const im = A[h], [x, y, k0] = BUC[i], k = k0 * gan, X = 540 + (x - 540) * (s.co.gan12 ? .8 : 1), Y = y + (s.co.gan12 ? 210 : 6); g.drawImage(im, X - im.width * k / 2 + lac(s, 'trung', 5), Y - im.height * k, im.width * k, im.height * k); }); }],
+    [2, (g, s, A) => { // tượng đi tới trong hành lang
+      if (s.nen !== 'nen2' || !s.lan) return; const di = s.tro?.b.tro === 'roi'; [...s.lan].sort((a, b) => a.p - b.p).forEach((L) => { const c = cho(L), im = A[L.h], n = di && !L.roi; g.save(); g.translate(c.x, c.y - (n ? Math.abs(S(s.t * 7 + L.x)) * 26 * L.p : 0)); g.rotate(n ? .06 * S(s.t * 7 + L.x) : 0); g.scale(c.k, c.k); g.drawImage(im, -im.width / 2, -im.height); g.restore(); }); }, 1],
+    [6, (g, s, A) => { // cửa cuốn sắt
+      if (s.nen !== 'nen2' || !s.cua12) return; const im = A.nen2, k = im.width / 1080, h = 150 + 1650 * s.cua12; g.save(); g.shadowColor = '#000'; g.shadowBlur = 40; g.fillStyle = '#1c2022'; g.fillRect(30, 0, 1020, h); g.shadowBlur = 0; for (let y = h - 120; y > -120; y -= 120) g.drawImage(im, 80 * k, 20 * k, 920 * k, 120 * k, 30, y, 1020, 121); g.restore(); }, 1],
+    [30, (g, s) => { // bóng tối và vòng đèn pin
+      if (s.nen !== 'nen2' || !s.roi12 || s.tro?.b.tro !== 'roi') return; const [x, y] = s.roi12, q = g.createRadialGradient(x, y, 60, x, y, 330); q.addColorStop(0, 'rgba(2,6,10,0)'); q.addColorStop(.55, 'rgba(2,6,10,.12)'); q.addColorStop(1, 'rgba(2,6,10,.72)'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); const l = g.createLinearGradient(330, 1260, x, y); l.addColorStop(0, 'rgba(255,240,190,.5)'); l.addColorStop(1, 'rgba(255,240,190,.12)'); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = l; const a = Math.atan2(y - 1260, x - 330), n = 200; g.beginPath(); g.moveTo(330, 1260); g.lineTo(x - S(a) * n, y + Math.cos(a) * n); g.arc(x, y, n, a + Math.PI / 2, a - Math.PI / 2, true); g.closePath(); g.fill(); g.restore(); }, 1],
+    [42, (g, s) => { const t = s.t - (s.fx.tat12 ?? -9); if (t < .75) { g.fillStyle = `rgba(1,2,5,${.97 * (1 - Math.max(0, t - .58) / .17)})`; g.fillRect(0, 0, 1080, 1920); } const o = s.chamO; if (o) no(g, s.t - (s.fx.trung ?? -9), o[0], o[1] - 240); }],
+  ],
+});

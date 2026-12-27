@@ -31,6 +31,19 @@ def pha(c, x):  # giọng người thật thì để nguyên bản thu. Chỉ b�
         if a == 'banh': return toi(x, .7, .26, .5)
         if a == 'he': return vang(lop(x, (the(x, .7, .3), .16)), .6, .12), .1
         return x, 0
+    if 10 < so < 21:  # màn 11-20 bản mới
+        toi = lambda x, tram=.62, g=.2, d=.9, cao=.97: (vang(lop(the(x, cao, .35, 0, ch or 1.08), (the(x, tram, .5, 0, ch or 1.08), g)), d, .17), .2)
+        if a in ('khach11', 'chobong', 'vua'): return toi(x)
+        if a in ('nuoc17',): return vang(lop(the(x, 1, .2, .06, 1.1), (the(x, 1.34, .3, 0, 1.1), .14)), 1.3, .3), .4
+        if a == 'tram17': return vang(lop(the(x, .8, .3, 0, 1.2), (the(x, .5, .4, 0, 1.2), .3)), 1.6, .3), .4
+        if a == 'la15': return vang(loc(the(x, .92, .4, 0, 1.12), 300, 3600), .5, .14), .1
+        if a == 'embe15': return loc(x, 320, 3600), 0
+        if a == 'muop': return the(x, 1.16, 0, 0, 1), 0
+        if a == 'ongke': return lop(the(x, .84, 0, 0, 1.04), (the(x, .6, .2, 0, 1.04), .22)), 0
+        if a == 'bogia': return the(x, .9, .2, 0, 1.03), 0
+        if a in ('toc', 'sau'): return the(x, 1.14, 0, 0, 1), 0
+        if a in ('macon', 'mama'): return vang(x, .6, .12), .1
+        return x, 0
     if a == 'ba': y = the(x, .86, .2, .08, ch or 1.2); z = the(x, .5, .5, 0, ch or 1.2); n = min(len(y), len(z)); y = y[:n]; y[int(.03 * SR):] += z[:n - int(.03 * SR)] * .12; return vang(y, 1.2, .2), .5
     if a == 'bin' and so > 8: return cham(x), 0
     if a in ('bin', 'cuoi'): y = the(x, 1.02, .5, 0, ch or 1.06); return (vang(lop(y, (the(x, .5, .6, 0, ch or 1.06), .18)) if a == 'cuoi' or so > 1 and c['o'] in ('thang', 'thua') else y, .8, .16), .2) if a == 'cuoi' or c['o'] in ('thang', 'thua') else (y, 0)

@@ -7,6 +7,7 @@
 //  theo  : nhân vật tự đổi chỗ, đổi dáng theo thanh nguy hiểm. Làm xong việc nào thì có cờ co.x_<việc>
 //  tro   : cách chơi khác kéo thả. Bước nào có tro: 'tên' thì chơi D.tro[tên] = { moi(s, b) trạng thái đầu, buoc(s, q, dt, tay, b) trả về true là qua, tên bẫy là sai,
 //          tu(s, q, sai) ngón tay tự chơi (cũng dùng làm mẫu cho người chơi), ve(g, s, A, api, q) }. tay = { x, y, x0, y0, xuong, nhan, tha }. nhan của bước là câu chỉ cách chơi ở đáy màn hình
+//  dong  : trong v của một mốc, ví dụ { s: 'c0', dong: [['d0', 'd1', 'd2', 'd3'], 10, 1] } là chạy bốn khung liền nhau. Đổi s thì tự ngừng
 //  la    : tên khác của nhân vật khi nói, ví dụ { nghi: 'vy' } là Vy nghĩ thầm
 //  den   : ánh sáng (màu nền đêm và các đốm sáng). am: tiếng nền muốn có lúc này. nhip: chạy mỗi khung hình
 import { ghiCau } from './noi.js';
@@ -36,13 +37,15 @@ export function taoMan(D0) {
   const cau = (s, n) => ghiCau(s, D.so, n, 1.5 + n[1].length * .055);
   const gt = (s, v, q) => { const w = v.tw[q]; return w ? w[0] + (w[1] - w[0]) * em((s.t - w[2]) / w[3]) : v[q]; };
   // nhân vật đang ở đâu lúc này (theo là vị trí ăn theo thanh nguy hiểm)
-  function lay(s, id) { const v = s.vai[id], o = { ...v }; for (const q of SO) o[q] = gt(s, v, q); if (D.theo?.[id] && !v.tu) { const d = D.theo[id](s.nguyVe, s), q = v.ve0 && s.t - v.veT < .8 ? em((s.t - v.veT) / .8) : 1; Object.assign(o, d); if (q < 1) for (const p of ['x', 'y', 'k']) o[p] = v.ve0[p] + (d[p] - v.ve0[p]) * q; } const n = D.gan?.[id]; if (n && !s.ket && !v.yen) { const p = s.nguyVe / 100; o.x += n[0] * p; o.y += n[1] * p; o.k *= 1 + (n[2] || 0) * p; } return o; }
+  function lay0(s, id) { const v = s.vai[id], o = { ...v }; for (const q of SO) o[q] = gt(s, v, q); if (D.theo?.[id] && !v.tu) { const d = D.theo[id](s.nguyVe, s), q = v.ve0 && s.t - v.veT < .8 ? em((s.t - v.veT) / .8) : 1; Object.assign(o, d); if (q < 1) for (const p of ['x', 'y', 'k']) o[p] = v.ve0[p] + (d[p] - v.ve0[p]) * q; } const n = D.gan?.[id]; if (n && !s.ket && !v.yen) { const p = s.nguyVe / 100; o.x += n[0] * p; o.y += n[1] * p; o.k *= 1 + (n[2] || 0) * p; } return o; }
+  // dong: { k: [các khung hình], f: khung mỗi giây, lap: 1 chạy vòng / 0 dừng ở khung cuối, t0 }. Khung cử động vẽ khác cỡ dáng đứng nên nhân thêm D.kd
+  function lay(s, id) { const o = lay0(s, id), d = s.vai[id].dong; if (d) { const n = d.k.length, i = Math.floor(Math.max(0, s.t - d.t0) * d.f); o.s = d.k[d.lap ? i % n : Math.min(i, n - 1)]; } if (D.kd && o.s?.[0] === 'd') o.k *= D.kd; return o; }
   function doi(s, id, e) {
-    const v = s.vai[id], { trong = .35, ...r } = e, nay = lay(s, id); if (D.theo?.[id] && !v.tu && ['x', 'y', 's', 'lat', 'k'].some((q) => q in r)) { Object.assign(v, { x: nay.x, y: nay.y, k: nay.k, s: nay.s, lat: nay.lat, z: nay.z, mo: nay.mo, xoay: nay.xoay, tu: 1, tw: {} }); }
-    for (const q in r) if (SO.includes(q)) { v.tw[q] = [nay[q], r[q], s.t, Math.max(.001, trong)]; v[q] = r[q]; } else { if (q === 's' && v.s !== r.s) v.td = s.t; v[q] = r[q]; }
+    const v = s.vai[id], { trong = .35, ...r } = e, nay = lay0(s, id); if (D.theo?.[id] && !v.tu && ['x', 'y', 's', 'lat', 'k'].some((q) => q in r)) { Object.assign(v, { x: nay.x, y: nay.y, k: nay.k, s: nay.s, lat: nay.lat, z: nay.z, mo: nay.mo, xoay: nay.xoay, tu: 1, tw: {} }); }
+    for (const q in r) if (SO.includes(q)) { v.tw[q] = [nay[q], r[q], s.t, Math.max(.001, trong)]; v[q] = r[q]; } else if (q === 'dong') v.dong = r.dong && { k: r.dong[0], f: r.dong[1] || 9, lap: r.dong[2] ?? 1, t0: s.t }; else { if (q === 's') { if (v.s !== r.s) v.td = s.t; if (!r.dong) v.dong = null; } v[q] = r[q]; }
   }
   // diễn xong một việc: nhân vật có 'theo' lướt về chỗ mới
-  function xongViec(s, k) { s.co['x_' + k] = true; for (const id in D.theo || {}) { const v = s.vai[id]; if (v.tu) { v.ve0 = lay(s, id); v.veT = s.t; v.tu = 0; const mo = v.mo; v.tw = {}; v.mo = mo; } } }
+  function xongViec(s, k) { s.co['x_' + k] = true; for (const id in D.theo || {}) { const v = s.vai[id]; if (v.tu) { v.ve0 = lay0(s, id); v.veT = s.t; v.tu = 0; const mo = v.mo; v.tw = {}; v.mo = mo; } } }
   function hop(s, z) { // khung chữ nhật của một nơi thả: toạ độ cố định, 'v:tên' là nhân vật, 'm:tên' là món đồ
     const [l, k] = z.split(':'); if (l === 'v') { const v = lay(s, k), i = A[v.s], w = (i?.width || 300) * v.k, h = (i?.height || 400) * v.k; return v.mo < .3 ? null : [v.x - w / 2, v.y - h, w, h]; }
     if (l === 'm') { if (!s.con[k]) return null; const m = MON[k]; return [m.x - 100, m.y - 100, 200, 200]; } return D.noi[z];
@@ -137,7 +140,7 @@ export function taoMan(D0) {
   function veTro(g, s, A, o) { // lớp của cách chơi mới: hình riêng, ngón tay mờ làm mẫu, câu chỉ cách chơi
     const q = s.tro, T = D.tro[q.b.tro], t = s.t; g.save(); T.ve?.(g, s, A, api, q); g.restore(); if (o.nen) return;
     if (!o.sach && (!q.cham && q.t > .5 || t - s.nhacT < 5) && !s.tay?.xuong) { const p = T.tu(s, q); if (p) { g.save(); g.globalAlpha = p.xuong ? .85 : .35; g.fillStyle = 'rgba(255,255,255,.35)'; g.strokeStyle = '#fff'; g.lineWidth = 7; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 14; g.beginPath(); g.arc(p.x, p.y, p.xuong ? 44 + 5 * S(t * 7) : 60, 0, 7); g.fill(); g.stroke(); g.restore(); } }
-    const c = q.b.nhan; if (c) { g.save(); g.font = '700 42px "Be Vietnam Pro",sans-serif'; const w = g.measureText(c).width + 80; g.globalAlpha = .92; g.fillStyle = 'rgba(12,12,16,.82)'; vien(g, 540 - w / 2, 1792, w, 86, 43); g.fill(); g.lineWidth = 4; g.strokeStyle = '#e0a826'; g.stroke(); g.fillStyle = '#f3e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c, 540, 1837); g.restore(); }
+    const c = q.b.nhan; if (c) { g.save(); let co = 42; do g.font = `700 ${co}px "Be Vietnam Pro",sans-serif`; while (g.measureText(c).width > 960 && --co > 28); const w = g.measureText(c).width + 80; g.globalAlpha = .92; g.fillStyle = 'rgba(12,12,16,.82)'; vien(g, 540 - w / 2, 1792, w, 86, 43); g.fill(); g.lineWidth = 4; g.strokeStyle = '#e0a826'; g.stroke(); g.fillStyle = '#f3e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c, 540, 1837); g.restore(); }
   }
   function veMon(g, s, k) { const t = s.t, m = MON[k], nh = s.nhac?.k === k && t - s.nhac.t0 < 4, r = m.r ? m.r * .82 : 118; if (nh) { const q = g.createRadialGradient(m.x, m.y, r * .3, m.x, m.y, r * 1.15); q.addColorStop(0, `rgba(255,206,96,${.62 + .25 * S(t * 8)})`); q.addColorStop(1, 'rgba(255,206,96,0)'); g.fillStyle = q; g.beginPath(); g.arc(m.x, m.y, r * 1.15, 0, 7); g.fill(); } const im = m.s && hinhMon(s, k); if (im && !nh) { const q = g.createRadialGradient(m.x, m.y, 10, m.x, m.y, 125), a = m.ro ? .5 : .2; q.addColorStop(0, `rgba(255,236,196,${a})`); q.addColorStop(1, 'rgba(255,236,196,0)'); g.fillStyle = q; g.fillRect(m.x - 125, m.y - 125, 250, 250); } if (im) vat(g, im, m.x, m.y, (m.k || (m.to || 180) / Math.max(im.width, im.height)) * (nh ? 1.08 : 1), (m.xoay || 0) + (nh ? .1 * S(t * 14) : 0)); }
   function tinNhan(g, s) { // tin nhắn hiện như trên điện thoại
