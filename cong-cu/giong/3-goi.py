@@ -22,6 +22,15 @@ def gioihan(y, tran=.86):  # chặn đỉnh êm, không bẻ sóng như tanh nê
     e = maximum_filter1d(np.abs(y), int(.006 * SR)); return y * gaussian_filter1d(np.minimum(1, tran / np.maximum(e, 1e-6)), .0025 * SR)
 def pha(c, x):  # giọng người thật thì để nguyên bản thu. Chỉ bà Nghe, Bin giả và Kẻ Nhại mới pha, và không trộn tiếng xì
     a, so = c['ai'], c['so']; ch = next((v for k, v in CHAM.items() if k in c['chu']), None); cham = lambda x: the(x, 1, 0, 0, ch) if ch else x
+    if 3 < so < 11:  # màn 4-10 bản mới: người thường để nguyên, ma quái mới pha
+        toi = lambda x, tram=.62, g=.2, d=.9: (vang(lop(the(x, .97, .35, 0, ch or 1.08), (the(x, tram, .5, 0, ch or 1.08), g)), d, .17), .2)
+        if a in ('tigia', 'angia', 'vest', 'ngoai8', 'bup'): return toi(x)
+        if a in ('nang', 'mada'): return vang(lop(the(x, 1, .2, .06, 1.1), (the(x, 1.34, .3, 0, 1.1), .14)), 1.3, .3), .4
+        if a == 'dai8': return vang(loc(x, 380, 3400), .4, .12), .1
+        if a == 'bot': return the(x, .94, .1, 0, 1.02), 0
+        if a == 'banh': return toi(x, .7, .26, .5)
+        if a == 'he': return vang(lop(x, (the(x, .7, .3), .16)), .6, .12), .1
+        return x, 0
     if a == 'ba': y = the(x, .86, .2, .08, ch or 1.2); z = the(x, .5, .5, 0, ch or 1.2); n = min(len(y), len(z)); y = y[:n]; y[int(.03 * SR):] += z[:n - int(.03 * SR)] * .12; return vang(y, 1.2, .2), .5
     if a == 'bin' and so > 8: return cham(x), 0
     if a in ('bin', 'cuoi'): y = the(x, 1.02, .5, 0, ch or 1.06); return (vang(lop(y, (the(x, .5, .6, 0, ch or 1.06), .18)) if a == 'cuoi' or so > 1 and c['o'] in ('thang', 'thua') else y, .8, .16), .2) if a == 'cuoi' or c['o'] in ('thang', 'thua') else (y, 0)

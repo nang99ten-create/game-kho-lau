@@ -1,4 +1,5 @@
 // Đồ nghề vẽ và dựng cảnh dùng chung cho các màn
+import { ghiCau } from './noi.js';
 const S = Math.sin, PI = Math.PI;
 export const VE = [540, 960, 1, .8]; // máy quay về chỗ cũ
 // cú hù chính: im bặt, tối đen, một giây sau hình bật ra. t: lúc bắt đầu im, sau: việc làm ngay khi đang che kín màn hình
@@ -34,3 +35,13 @@ export const chuTo = (g, api, t, x, y, co, mau = '#ffe08a') => api.chu(g, t, x, 
 export const mepTu = (so) => [103, (g, s, A) => { if (s.canh || s.co.sang) return; const im = A['chung/tu8'], w = 5 + (so - 20) * 5.5, k = im.width / 1080; for (const t of [0, 1]) { const x = t ? 1080 - w : 0; g.drawImage(im, (t ? 1080 - 60 : 0) * k, 0, 60 * k, im.height, x, 0, w, 1920); const q = g.createLinearGradient(t ? 1080 - w : w, 0, t ? 1080 - w - 26 : w + 26, 0); q.addColorStop(0, 'rgba(0,0,0,.75)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(t ? 1080 - w - 26 : w, 0, 26, 1920); } }, 1];
 // tay gỗ thò ra: chỉ lấy bàn tay trong hình, cổ tay kéo dài ra bao nhiêu cũng được. Gốc toạ độ là cổ tay, chỉ về bên phải
 export function tayGo(g, im, dai, k) { const a = im.width * .43, b = a + 8, h = im.height; g.save(); g.scale(k, k); g.drawImage(im, a, 0, b - a, h, -dai / k, -h / 2, dai / k + 2, h); g.drawImage(im, a, 0, im.width - a, h, 0, -h / 2, im.width - a, h); g.restore(); }
+// ---- đồ nghề của các màn có cách chơi riêng (4 đến 10)
+export const CHU = '700 {}px "Be Vietnam Pro",sans-serif';
+export const noiT = (s, n) => ghiCau(s, s.so, n, 1.4 + n[1].length * .05); // nhân vật nói ngay trong lúc đang chơi. Câu nào nói kiểu này phải ghi thêm vào cauThem để thu giọng
+export const het = (t, chu) => [[t, { canh: null, toi: [1, .01], bien: chu, sfx: 's_boom', co: 'tat' }], [t + 2, {}]]; // màn đứng riêng: chữ to chốt chuyện
+export const xem = (t, hinh, a, b, d = 6) => [t, { canh: [hinh, a, b, d], toi: [0, .5] }]; // tranh kín màn hình, máy quay đi từ a tới b
+export const lac = (s, k, d = 9) => { const q = s.t - (s.fx[k] ?? -9); return q > .5 ? 0 : S(q * 70) * d * (1 - q / .5); }; // rung nhẹ sau khi s.fx[k] được chạm
+// thước dọc có vùng vàng: p là mức hiện tại, a tới b là vùng cần dừng
+export function thuoc(g, api, x, y, h, p, a, b, mau = '#ff8a2a') { g.save(); g.fillStyle = 'rgba(10,8,8,.78)'; api.vien(g, x - 34, y - 12, 68, h + 24, 34); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; api.vien(g, x - 22, y, 44, h, 22); g.fill(); g.save(); api.vien(g, x - 22, y, 44, h, 22); g.clip(); g.fillStyle = mau; g.fillRect(x - 22, y + h * (1 - p), 44, h * p); g.fillStyle = 'rgba(255,208,90,.55)'; g.fillRect(x - 22, y + h * (1 - b), 44, h * (b - a)); g.restore(); g.lineWidth = 7; g.strokeStyle = '#ffd05a'; g.strokeRect(x - 34, y + h * (1 - b), 68, h * (b - a)); const Y = y + h * (1 - kep(p, 0, 1)); g.fillStyle = '#fff'; g.strokeStyle = '#14100f'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 30, Y); g.lineTo(x - 74, Y - 26); g.lineTo(x - 74, Y + 26); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+export function thanhNgang(g, api, x, y, w, p, mau = '#7be08a') { g.save(); g.fillStyle = 'rgba(10,8,8,.78)'; api.vien(g, x - w / 2, y, w, 34, 17); g.fill(); g.fillStyle = mau; api.vien(g, x - w / 2 + 5, y + 5, Math.max(24, (w - 10) * kep(p, 0, 1)), 24, 12); g.fill(); g.restore(); }
+export function vongSang(g, s, x, y, r, mau = '#ffe08a') { g.save(); g.setLineDash([24, 17]); g.lineDashOffset = -s.t * 55; g.strokeStyle = mau; g.lineWidth = 8; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore(); }

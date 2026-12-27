@@ -6,14 +6,14 @@ const cuoi = (s) => ({ me: { s: 'b0' }, ngoai: { s: 'b3' }, bin: { s: 'b6' } }),
 
 export const m11 = taoMan({
   so: 11, ten: 'Người thứ tư', chinh: 'nghi', la: { nghi: 'vy' }, thanh: 'Cả nhà để ý', hoi: 'Tim của Vy đang tự xách giỏ đi chợ. Trước nửa đêm phải lấy lại.', tde: ['Con mới đi rồi mà', 'Dư một cái chén'], ket: [['c8', 'Con mới đi rồi mà'], ['hu2', 'Dư một cái chén']],
-  hinh: ['nen', 'truoc', 'X0', 'X1', 'X8', 'V2', 'Z0', 'Z1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'hu', 'hu2', 'm9/c2'],
+  hinh: ['nen', 'truoc', 'X0', 'X1', 'X8', 'V2', 'Z0', 'Z1', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'hu', 'hu2', 'cu/m9-c2'],
   mau: { me: ME, ngoai: NG, bin: BI, ba: BA, gia: VYG }, tiengNen: { nen_de: .12 }, den: (s) => s.co.toi_den ? { nen: [70, 74, 92], d: [] } : null,
   vai: {
     bin: { s: 'b6', x: 334, y: 1236, k: .47, z: 2, dau: .97 }, ngoai: { s: 'b3', x: 540, y: 1238, k: .5, z: 2, dau: .97 }, me: { s: 'b0', x: 735, y: 1238, k: .5, z: 2.1, dau: .97 },
     vy: { s: 'X0', x: 150, y: 1650, k: .76, z: 7, bong: 1, dau: .97 }, kia: { s: 'Z0', x: 130, y: 1120, k: .3, z: 1.5, mo: 0, lat: -1, cat: [92, 600, 160, 560] },
   },
   noi: { tu: [800, 610, 270, 560], chen: [560, 1060, 150, 130] },
-  mon: { ong: { s: 'm9/c2', x: 112, y: 1806, to: 175, ro: 1 }, hanh: { s: 'c0', x: 312, y: 1808, to: 165 }, chao: { s: 'c1', x: 520, y: 1796, to: 180 }, ly: { s: 'c3', x: 730, y: 1802, to: 165 }, dua: { s: 'c4', x: 945, y: 1800, to: 170 }, tom: { s: 'c6', x: 960, y: 1600, to: 180 }, khan: { s: 'c7', x: 745, y: 1612, to: 160 }, ong2: { s: 'm9/c2', x: 112, y: 1806, to: 175, ro: 1, an: 1 } },
+  mon: { ong: { s: 'cu/m9-c2', x: 112, y: 1806, to: 175, ro: 1 }, hanh: { s: 'c0', x: 312, y: 1808, to: 165 }, chao: { s: 'c1', x: 520, y: 1796, to: 180 }, ly: { s: 'c3', x: 730, y: 1802, to: 165 }, dua: { s: 'c4', x: 945, y: 1800, to: 170 }, tom: { s: 'c6', x: 960, y: 1600, to: 180 }, khan: { s: 'c7', x: 745, y: 1612, to: 160 }, ong2: { s: 'cu/m9-c2', x: 112, y: 1806, to: 175, ro: 1, an: 1 } },
   buoc: [
     { k: 'ong', den: 'v:bin', viec: 'bin', dung: 1, goi: 'Giả bộ chơi bác sĩ với Bin đi.' }, { k: 'hanh', den: 'v:me', viec: 'me', dung: 1, can: 'bin', goi: 'Nó đâu biết chảy nước mắt. Có gì cay cay không?' }, { k: 'chao', den: 'v:ngoai', viec: 'ngoai', dung: 1, can: 'me', goi: 'Còn hơi thở là còn người. Cho Ngoại thổi cái gì nóng!' },
     { k: 'ong2', den: 'v:vy', viec: 'minh', dung: 1, can: 'ngoai', chua: ['nghi', 'Đếm người ta trước đã.'], goi: 'Đếm đủ ba người rồi. Còn ai chưa đếm?' }, { k: 'ly', den: 'tu', viec: 'tu', dung: 1, can: 'minh', goi: 'Cái tủ gõ hoài kìa. Kiếm gì áp vô nghe thử!' },
@@ -39,7 +39,7 @@ export const m11 = taoMan({
     [1.3, (g, s) => { if (s.co.khac) khac(g, 'TIM EM', 926, 762, 62, s.viec?.k === 'tu' ? (luc(s, 'tu') - 10) / 1.2 : 1); }],
     [3, (g, s, A) => g.drawImage(A.truoc, 0, 0, 1080, 1920)],
     [3.2, (g, s, A) => { const ve = (t, x, w = 92) => { const im = A[t], h = w * im.height / im.width; g.drawImage(im, x - w / 2, 1172 - h, w, h); }; const l = s.viec?.k === 'ngoai'; ve('c2', 350); khoi(g, s.t, 350, 1120, '255,255,255', 3); if (!l) { ve('c2', 535); khoi(g, s.t + 2, 535, 1120, '255,255,255', 3); } if (s.viec?.k !== 'me') { ve('c2', 750); khoi(g, s.t + 4, 750, 1120, '255,255,255', 3); } s.co.cam_dua ? ve('c5', 636, 100) : ve('c2', 636, 100); }], // chén của Vy không bốc khói
-    [6.5, (g, s, A, api) => { if (s.co.khamBin) dan(g, api, s, A, 'bin', 'm9/c2', .5, .55, 240, .2); if (s.co.uply) { const im = A.c3; api.vat(g, im, 860, 900, .32, PI / 2); } }],
+    [6.5, (g, s, A, api) => { if (s.co.khamBin) dan(g, api, s, A, 'bin', 'cu/m9-c2', .5, .55, 240, .2); if (s.co.uply) { const im = A.c3; api.vat(g, im, 860, 900, .32, PI / 2); } }],
   ],
 });
 

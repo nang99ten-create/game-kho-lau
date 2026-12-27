@@ -11,6 +11,7 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `public/js/do-nghe.js` | Đồ nghề dùng chung: cú hù, luồng đèn, mưa, khói |
 | `public/js/man<số>.js` | Dữ liệu từng màn: vị trí, lời thoại, bước đúng, bẫy, hù doạ, ánh sáng, hai kết |
 | Cách chơi khác kéo thả | Khai báo trong mục `tro` của màn (xem đầu `may.js`). Màn 12 giữ để đi, 13 canh máy chụp, 15 vuốt theo gương, 16 gõ giữ tiếng, 19 ngón tay là con mắt. Hàm `tu` là ngón tay tự chơi, dùng luôn để làm mẫu, quay video và thử tự động |
+| Màn 4 đến 10 (bản mới 27/12/2026) | Mỗi màn một file, một chuyện riêng, không dính cốt truyện của Vy: 4 nhìn gương chọn mở hay đóng, 5 chà màn hình lau kính, 6 giữ lửa rồi buông, 7 kéo dây câu, 8 gõ trả đúng nhịp, 9 bơm bong bóng, 10 máy gắp thú. Nói trong lúc đang chơi thì dùng `noiT` và ghi câu đó vào `cauThem` để thu giọng. `D.tren` dời tim và thanh nguy hiểm khi nó che chỗ quan trọng |
 | `public/js/tu-choi.js` | Tự chơi và xuất video MP4 (chế độ dev) |
 | `public/js/am.js` | Nhạc, tiếng động, giọng nói |
 | `public/js/noi.js`, `noi-bang.js` | Câu nào nằm ở giây nào trong `public/am/noi/m<số>.mp3`. Câu sau luôn chờ câu trước nói xong |
@@ -25,9 +26,9 @@ Game giải đố kinh dị kéo thả, dọc 9:16. Trang tĩnh trong `public/`,
 | `cong-cu/thu-tieng.py` | Trộn tiếng cả màn ra file wav |
 | `cong-cu/thu-quay.py` | Thử chế độ dev và quay video |
 
-Hình màn 11-20 cắt bằng `cong-cu/hinh/man11-20.py` rồi `man11-20-them.py`, `man11-20-hu.py`. Hình màn 21-30: `man21-30.py`, mặt gốc cây màn 27: `man27-vong.py`.
+Hình màn 4-10: `cong-cu/hinh/man4-10-moi.py` (mỗi màn 5 ảnh A đến E, nền hồng), ảnh nhỏ: `nho4-10.py`. Vài hình của màn 4-10 cũ mà màn 3 và 11-20 còn dùng nằm trong `public/hinh/cu/`. Hình màn 11-20 cắt bằng `cong-cu/hinh/man11-20.py` rồi `man11-20-them.py`, `man11-20-hu.py`. Hình màn 21-30: `man21-30.py`, mặt gốc cây màn 27: `man27-vong.py`.
 
-Tiến độ lưu trong trình duyệt người chơi, mỗi màn một ô `tu_<số>`. Thêm màn mới: chép khuôn của `man1.js`, thêm vào `MAN` trong `cac-man.js`, bỏ dòng tương ứng trong `SAU`, thêm ảnh nhỏ `public/hinh/nho/<số>.webp`. Mỗi màn có số `dem` riêng (21 là màn 1) để số liệu không lẫn với các màn cũ đã xoá.
+Tiến độ lưu trong trình duyệt người chơi, mỗi màn một ô `tu_<số>`. Thêm màn mới: chép khuôn của `man1.js`, thêm vào `MAN` trong `cac-man.js`, bỏ dòng tương ứng trong `SAU`, thêm ảnh nhỏ `public/hinh/nho/<số>.webp`. Mỗi màn có số `dem` riêng (21 là màn 1, màn 4-10 mới là 54 đến 60) để số liệu không lẫn với các màn cũ đã xoá.
 
 Hù doạ: người chơi tắt được trong phần âm thanh, lúc đó hình hù mờ đi và tiếng nhỏ lại. Game không có máu me.
 

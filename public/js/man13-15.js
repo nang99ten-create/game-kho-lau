@@ -6,11 +6,11 @@ const anh = (g, im, x, y, w, xoay = 0) => { const h = w * im.height / im.width; 
 // ---------- màn 13. Mỗi lượt: [x, y của chỗ cần giữ], hình món đang làm, dáng Vy lúc ló ra, chỗ Vy núp
 const LAM = [
   { x: 392, y: 1262, h: 'c0', ra: ['V1', 660, 1640, .62, -1], nup: [850, 1700] }, { x: 530, y: 1120, h: 'c1', ra: ['V1', 770, 1580, .6, -1], nup: [880, 1690] }, { x: 925, y: 640, h: 'c2', ra: ['V4', 880, 1360, .5, 1], nup: [930, 1640] },
-  { x: 905, y: 1000, h: 'c3', ra: ['V1', 760, 1500, .58, 1], nup: [800, 1680] }, { x: 540, y: 690, h: 'm4/c5', ra: ['V4', 560, 1590, .66, 1], nup: [820, 1690] }];
+  { x: 905, y: 1000, h: 'c3', ra: ['V1', 760, 1500, .58, 1], nup: [800, 1680] }, { x: 540, y: 690, h: 'cu/m4-c5', ra: ['V4', 560, 1590, .66, 1], nup: [820, 1690] }];
 const CHO = [2, 1.5, 2.4, 1.3, 1.9], BAY13 = ['mat', 'luoc', 'chop'], tachS = (s) => { s.fx.loe = s.t; s.ra.push({ sfx: 's_tach' }); };
 export const m13 = taoMan({
   so: 13, ten: 'Cười lên nào', thanh: 'Cuộn phim sắp đầy', hoi: 'Hai bàn tay lạnh ngắt. Người ta khiêng Vy vô trạm xá.', tde: ['Lạnh quá', 'Tấm mới nhất'], ket: [['c7', 'Lạnh quá'], ['c8', 'Tấm mới nhất']],
-  hinh: ['nen', 'V1', 'V2', 'V4', 'V7', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'c0', 'c1', 'c2', 'c3', 'c4', 'c7', 'c8', 'hu', 'hu2', 'm4/c5'],
+  hinh: ['nen', 'V1', 'V2', 'V4', 'V7', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'c0', 'c1', 'c2', 'c3', 'c4', 'c7', 'c8', 'hu', 'hu2', 'cu/m4-c5'],
   mau: { tho: ['#e4ddcf', '#2a2018', '#2a2018'], gia: VYG, dan: ['#e6e2d6', '#2b2a22', '#2b2a22'] }, tiengNen: { nen_u: .22 }, den: () => null,
   vai: { tho: { s: 'b0', x: 200, y: 1640, k: .62, z: 6, bong: 1, dau: .97 }, vy: { s: 'V7', x: 850, y: 1700, k: .6, z: 7, bong: 1, dau: .97 }, tuong: { s: 'b4', x: 530, y: 1402, k: .6, z: 3, mo: 0, nhip: 'im' } }, noi: {}, mon: {},
   tro: {
@@ -59,7 +59,7 @@ export const m13 = taoMan({
 // ---------- màn 14
 export const m14 = taoMan({
   so: 14, ten: 'Con khoẻ re', thanh: 'Cô y tá nghi ngờ', hoi: 'Sổ cũ ghi: bé trai, sáu tuổi, không nhịp tim, không ai tới đón.', tde: ['Không ai tới đón', 'Giường số bảy'], ket: [['b7', 'Không ai tới đón'], ['b4', 'Giường số bảy']],
-  hinh: ['nen', 'V0', 'V2', 'X3', 'X8', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'hu', 'hu2', 'm2/c3', 'm8/c8'],
+  hinh: ['nen', 'V0', 'V2', 'X3', 'X8', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'hu', 'hu2', 'm2/c3', 'cu/m8-c8'],
   mau: { yta: ['#eaf1ee', '#1e2f2a', '#1e2f2a'] }, tiengNen: { nen_u: .25 }, den: (s) => s.co.toi_den ? { nen: [70, 80, 96], d: [] } : null,
   vai: { cu: { s: 'b7', x: 520, y: 958, k: .32, z: 1.5, dau: .97 }, yta: { s: 'b0', x: 640, y: 1330, k: .68, z: 4, bong: 1, dau: .97 }, giuong: { s: 'b8', x: 300, y: 1560, k: .72, z: 6, bong: 1, nhip: 'im' }, vy: { s: 'X3', x: 300, y: 1590, k: .6, z: 6.5, mo: 0, dau: .97 }, ben: { s: 'b4', x: 850, y: 1600, k: .58, z: 6, bong: 1, nhip: 'im' } },
   la: { vy2: 'giuong' }, noi: { tu: [890, 540, 190, 370], giay: [730, 860, 350, 130], nam: [30, 1250, 540, 340] },
@@ -89,7 +89,7 @@ export const m14 = taoMan({
     [1.2, (g, s, A) => { anh(g, A.c4, 830, 905, 110, -.1); if (s.co.dong_dau) { g.save(); g.translate(836, 912); g.rotate(-.2); g.strokeStyle = '#b3221c'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.stroke(); g.restore(); } if (s.co.cua) { const q = g.createRadialGradient(690, 740, 20, 690, 740, 460); q.addColorStop(0, 'rgba(255,250,225,.95)'); q.addColorStop(1, 'rgba(255,250,225,0)'); g.fillStyle = q; g.fillRect(200, 260, 880, 960); } }],
     [6.2, (g, s, A) => { if (s.co.tuiO) anh(g, A.c1, 330, 1420, 130, .5); if (s.co.bay) for (let i = 0; i < 7; i++) { const k = .34 + i * .09, im = A.b4; g.save(); if (i === 6 && s.t % .5 < .25 && luc(s, 'thua') > 8.6) g.translate(5, 0); g.drawImage(im, (i % 2 ? 620 : 120) - i * 14, 940 + i * 118 - im.height * k, im.width * k, im.height * k); g.restore(); } }],
     [6.7, (g, s, A) => { if (s.co.hoa) anh(g, A[s.co.heo ? 'c8' : 'c7'], 330, 1420, 230); }],
-    [101, (g, s, A) => { if (!s.co.soO) return; g.fillStyle = 'rgba(5,6,8,.72)'; g.fillRect(0, 0, 1080, 1920); anh(g, A['m8/c8'], 540, 1020, 940); }],
+    [101, (g, s, A) => { if (!s.co.soO) return; g.fillStyle = 'rgba(5,6,8,.72)'; g.fillRect(0, 0, 1080, 1920); anh(g, A['cu/m8-c8'], 540, 1020, 940); }],
   ],
 });
 
