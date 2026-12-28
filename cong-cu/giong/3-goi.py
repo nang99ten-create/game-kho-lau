@@ -44,6 +44,16 @@ def pha(c, x):  # giọng người thật thì để nguyên bản thu. Chỉ b�
         if a in ('toc', 'sau'): return the(x, 1.14, 0, 0, 1), 0
         if a in ('macon', 'mama'): return vang(x, .6, .12), .1
         return x, 0
+    if 20 < so < 31:  # màn 21-30 bản mới
+        toi = lambda x, tram=.62, g=.2, d=.9, cao=.97: (vang(lop(the(x, cao, .35, 0, ch or 1.08), (the(x, tram, .5, 0, ch or 1.08), g)), d, .17), .2)
+        if a in ('cogiao', 'bong26', 'khuya', 'quachua'): return toi(x)
+        if a == 'khach23': return vang(the(x, .98, .2, 0, 1.08), .9, .16), .2
+        if a == 'bongden': return vang(lop(the(x, 1, .2, .06, 1.1), (the(x, 1.34, .3, 0, 1.1), .14)), 1.3, .3), .4
+        if a in ('banma', 'ongma', 'bama', 'ma25', 'khach28'): return vang(x, .7, .13), .1
+        if a == 'roibu': return lop(the(x, .84, 0, 0, 1.04), (the(x, .6, .2, 0, 1.04), .22)), 0
+        if a == 'dua29': return the(x, 1.14, 0, 0, 1), 0
+        if a == 'khuyacon': return the(x, 1.1, 0, 0, 1), 0
+        return x, 0
     if a == 'ba': y = the(x, .86, .2, .08, ch or 1.2); z = the(x, .5, .5, 0, ch or 1.2); n = min(len(y), len(z)); y = y[:n]; y[int(.03 * SR):] += z[:n - int(.03 * SR)] * .12; return vang(y, 1.2, .2), .5
     if a == 'bin' and so > 8: return cham(x), 0
     if a in ('bin', 'cuoi'): y = the(x, 1.02, .5, 0, ch or 1.06); return (vang(lop(y, (the(x, .5, .6, 0, ch or 1.06), .18)) if a == 'cuoi' or so > 1 and c['o'] in ('thang', 'thua') else y, .8, .16), .2) if a == 'cuoi' or c['o'] in ('thang', 'thua') else (y, 0)
