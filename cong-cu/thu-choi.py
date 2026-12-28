@@ -34,6 +34,7 @@ with P() as p:
                     g.wait_for_timeout(12)
                 if nhan: g.mouse.up()
                 k = g.evaluate("()=>[THU.s.viec?.k,THU.s.tim,THU.s.sai]"); print('  ', so, 'lượt', i + 1, k, round(time.time() - t0, 1), 'giây', flush=True); assert v['x'], (so, i, 'kẹt')
+                if v['x'] and v['tim'] == 0 and k[0] == 'thua': raise SystemExit(f'màn {so} thua')
                 if g.evaluate("()=>!THU.man.D.buoc.find(b=>b.viec===THU.s.viec?.k)?.dung"): buoc.insert(i + 1, None)
                 continue
             k, d = b_

@@ -44,6 +44,18 @@ def pha(c, x):  # giọng người thật thì để nguyên bản thu. Chỉ b�
         if a in ('toc', 'sau'): return the(x, 1.14, 0, 0, 1), 0
         if a in ('macon', 'mama'): return vang(x, .6, .12), .1
         return x, 0
+    if 30 < so < 41:  # màn 31-40 bản mới
+        toi = lambda x, tram=.62, g=.2, d=.9, cao=.97: (vang(lop(the(x, cao, .35, 0, ch or 1.08), (the(x, tram, .5, 0, ch or 1.08), g)), d, .17), .2)
+        if a in ('giay32', 'khach36'): return toi(x)
+        if a in ('quai40', 'thume'): return lop(the(x, .84, .1, 0, 1.05), (the(x, .58, .3, 0, 1.05), .24)), 0
+        if a in ('ma31', 'khan34', 'ngoai39', 'khach39', 'mc39'): return vang(x, .6, .12), .1
+        if a in ('ma38', 'bong36'): return vang(the(x, .98, .3, 0, 1.06), .9, .18), .2
+        if a == 'sach32': return loc(the(x, 1.1, 0, 0, 1), 260, 4600), 0
+        if a == 'vali34': return loc(the(x, .92, 0, 0, 1), 200, 2600), 0
+        if a == 'ca33': return vang(x, 1.1, .22), .3
+        if a in ('traicam', 'thucon'): return the(x, 1.14, 0, 0, 1), 0
+        if a == 'bui': return loc(the(x, 1.08, 0, .05, 1), 300, 4600), 0
+        return x, 0
     if 20 < so < 31:  # màn 21-30 bản mới
         toi = lambda x, tram=.62, g=.2, d=.9, cao=.97: (vang(lop(the(x, cao, .35, 0, ch or 1.08), (the(x, tram, .5, 0, ch or 1.08), g)), d, .17), .2)
         if a in ('cogiao', 'bong26', 'khuya', 'quachua'): return toi(x)
